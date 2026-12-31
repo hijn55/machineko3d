@@ -1,0 +1,59 @@
+// 自宅の庭。つかまえた猫が暮らす。描画は view3d.js をそのまま使う
+const YX=1550,YY=1250,YW=900,YH=620;
+// [種類の数, 名前]
+const GROW=[[5,'木のベンチ'],[10,'キャットタワー'],[20,'池'],[35,'岩山'],[50,'こたつ'],[80,'噴水'],[120,'大きなタワー'],[180,'花だんと灯り'],[220,'金の猫の像']];
+const HEART=[0,3,8,16,28,45],heartLv=n=>{let l=0;while(l<5&&n>=HEART[l+1])l++;return l};
+const TKEY=Object.keys(TRAITS),homeTrait=k=>k.wild?['lazy','shy','play'][k.i%3]:TKEY[(k.i*7+3)%TKEY.length];
+function homeMap(n){
+ const objs=[],solids=[],spots=[],put=(t,x,y,o={},s)=>{objs.push({t,x,y,v:(x*3+y|0)%4,...o});if(s)solids.push({x:x-s[0]/2,y:y-s[1],w:s[0],h:s[1]})},sp=(x,y,h,gx,gy,k)=>spots.push({x,y,h,gx,gy,k});
+ const T=YY-YH/2,B=YY+YH/2,L=YX-YW/2,R=YX+YW/2,has=i=>n>=GROW[i][0];
+ objs.push({t:'farm',b:1,home:1,x:YX,y:T+130,w:300,d:112,h:66,c:0,v:3});solids.push({x:YX-150,y:T+18,w:300,h:140});
+ for(let i=0;i<7;i++)sp(YX-114+i*38,T+146,8.5,YX-114+i*38,T+174,'engawa');
+ for(let x=L;x<R;x+=75){put('hedge',x+37,T);if(Math.abs(x+37-YX)>60)put('hedge',x+37,B)}for(let y=T;y<B;y+=62){put('hedge',L,y+34,{r:1});put('hedge',R,y+34,{r:1})}
+ solids.push({x:L-10,y:T-14,w:YW+20,h:26},{x:L-10,y:B-14,w:YW+20,h:26},{x:L-12,y:T,w:24,h:YH},{x:R-12,y:T,w:24,h:YH});
+ for(const[x,y]of[[L+60,T+80],[R-60,T+90],[L+70,B-60],[R-70,B-70],[R-190,T+60]])put('tree',x,y,{},[14,12]);
+ for(const[i,x,y]of[[0,YX-215,T+215],[1,YX+205,T+222],[2,YX-60,B-60]]){put('cushion',x,y,{v:i});sp(x,y,3,x,y,'cushion')}
+ for(const[x,y]of[[YX+90,T+225],[YX-330,YY-40],[YX+330,B-150]]){put('carton',x,y);sp(x,y,1.5,x,y,'carton')}
+ if(has(0)){put('bench',YX-130,B-90,{},[70,20]);for(const i of[-18,18])sp(YX-130+i,B-99,19,YX-130+i,B-77,'bench')}
+ const tower=(x,y,k)=>{put('cattree',x,y,{k},[46,30]);for(const[a,b,h]of k?[[-14,-8,24],[14,-18,46],[-12,-20,70],[8,-12,94]]:[[-13,-8,24],[13,-18,46],[-8,-16,68]])sp(x+a,y+b,h,x+(a<0?-16:16),y+13,'tower')};
+ if(has(1))tower(YX+215,YY-30,0);if(has(6))tower(YX-250,YY-90,1);
+ if(has(2)){put('pond',YX-270,YY+130);solids.push({x:YX-270-88,y:YY+88,w:176,h:84})}
+ if(has(3)){put('rocks',YX+300,YY+110,{},[110,56]);for(const[a,b,h]of[[-30,-14,20],[4,-34,40],[34,-12,24]])sp(YX+300+a,YY+110+b,h,YX+300+(a<0?-34:a>10?34:0),YY+124,'rock')}
+ if(has(4)){put('kotatsu',YX-20,YY+20,{},[56,40]);for(const[a,b]of[[-40,-18],[40,-18],[-14,12],[16,12]])sp(YX-20+a,YY+20+b,1,YX-20+a,YY+20+b,'cushion');sp(YX-20,YY,21,YX-20,YY+33,'bench')}
+ if(has(5))put('fountain',YX+130,B-90,{},[108,56]);
+ if(has(7)){for(const x of[YX-190,YX+190]){put('plant',x,T+178,{},[74,18]);put('lamp',x+52,T+176,{},[10,10])}for(const x of[YX-85,YX+85])put('lamp',x,B-34,{},[10,10])}
+ if(has(8)){put('goldcat',YX+20,B-150,{},[40,26])}
+ // 塀の外の家
+ for(const[x,y,t,v]of[[L-150,T+60,'house',1],[L-170,YY+90,'house',2],[R+160,T+80,'house',0],[R+170,YY+130,'house',4],[YX-300,T-110,'house',2],[YX+10,T-130,'house',1],[YX+290,T-105,'house',4]])objs.push({t,b:1,x,y,w:124,d:84,h:64,c:v,v});
+ return{objs,solids,spots,people:[],cars:[],places:[],blocks:[],flat:2}}
+// save: dex 種類→数, aff なかよし, met 会ったことがある
+function makeHome(save,max,now=new Date){now=new Date(now);
+ const own=CATS.filter(k=>save.dex[k.i]),m=homeMap(own.length),fresh=own.filter(k=>!save.met[k.i]),mo=now.getMonth(),hr=now.getHours();
+ const rest=mix(own.filter(k=>save.met[k.i])).sort((a,b)=>heartLv(save.aff[b.i]||0)-heartLv(save.aff[a.i]||0)),top=rest.slice(0,Math.floor(max/3)),res=[...mix(fresh),...top,...mix(rest.slice(top.length))].slice(0,max);
+ const S={n:'わが家',area:'home',bg:'hill',style:'jp',shops:['猫缶'],A:AREAS.city},w={S,m,yard:1,own,fresh,p:{x:YX+(own.length>=50?70:0),y:YY-60,ph:0,sp:0},h:HEROES[save.hero],hero:save.hero,season:mo<2||mo>10?3:mo<5?0:mo<8?1:2,tod:hr>=5&&hr<10?0:hr>=10&&hr<16?1:hr>=16&&hr<19?2:3,rain:false,cats:[],line:[],trail:[],bait:null,traps:[],ev:[],aff:save.aff,still:0,pet:0};
+ const free=mix(m.spots);for(const k of res)addHome(w,k,free);return w}
+function addHome(w,k,free){let x=w.p.x,y=w.p.y+60;for(let t=0;t<200;t++){x=rr(YX-YW/2+40,YX+YW/2-40);y=rr(YY-YH/2+190,YY+YH/2-40);if(!blocked(w.m,x,y,12)&&!w.cats.some(c=>Math.hypot(c.x-x,c.y-y)<34))break}
+ const c={id:++uid,x,y,k,q:RARE[k.r],mode:'sit',t:rr(1,7),dx:0,dy:1,ph:0,pose:pick(['sit','loaf']),h:0,tr:homeTrait(k),alert:0,cd:rr(0,4)};w.cats.push(c);const s=free&&ch(.6)&&free.find(s=>canSit(c,s));if(s){climb(c,s);c.hop=null}return c}
+const canSit=(c,s)=>!s.by&&(!c.k.wild||s.k==='rock'||(c.k.z<1.3&&s.k!=='carton'))&&(s.k!=='rock'||c.k.wild||ch(.3));
+const nearest=w=>{let b=null,B=50;for(const c of w.cats){const d=Math.hypot(c.x-w.p.x,c.y-w.p.y)-(c.k.z>1.3?8:0);if(d<B){B=d;b=c}}return b};
+// なでる。なかよし度が上がった段を返す
+function petHome(w){const c=nearest(w);if(!c||w.pet>0)return null;const a=w.aff[c.k.i]||0;w.aff[c.k.i]=a+1;w.pet=1.5;c.mode='pet';c.t=1.5;c.pose='sit';c.goal=null;return{c,up:heartLv(a+1)>heartLv(a)?heartLv(a+1):0}}
+const feedHome=w=>{if(w.bait)return false;const f=w.p.y+52;w.bait={x:w.p.x,y:blocked(w.m,w.p.x,f)?w.p.y:f,t:11};const l=w.cats.filter(c=>c.mode!=='pet').sort((a,b)=>Math.hypot(a.x-w.p.x,a.y-w.p.y)-Math.hypot(b.x-w.p.x,b.y-w.p.y)).slice(0,12);l.forEach((c,i)=>{off(c);c.goal=null;const a=i*.524+.2,R=32+(c.k.z>1.3?10:0)+(i%2)*16;c.mode='lure';c.t=8;c.think=0;c.to={x:w.bait.x+Math.cos(a)*R,y:w.bait.y+Math.sin(a)*R*.9}});return true};
+function stepHome(w,dt,inp){const{m,p}=w,mag=Math.min(1,Math.hypot(inp.x,inp.y)),sp=w.pet>0||mag<.12?0:mag<.55?76:w.h.sp*.85;p.sp=sp;w.pet-=dt;w.still=sp?0:w.still+dt;
+ if(sp){const a=Math.atan2(inp.y,inp.x);walk(m,p,a,sp*dt);p.ph+=sp*dt*.075}else p.ph=0;
+ if(w.bait&&(w.bait.t-=dt)<=0)w.bait=null;
+ for(const c of w.cats){if(c.hop&&(c.hop.t-=dt)<=0)c.hop=null;c.t-=dt;c.cd-=dt;const d=Math.hypot(c.x-p.x,c.y-p.y);let v=0;const lv=heartLv(w.aff[c.k.i]||0);
+  if((lv>1||c.tr==='love')&&w.still>.6&&c.cd<=0&&d<260&&d>44&&!c.on&&(c.mode==='sit'||c.mode==='walk')){c.cd=rr(9,16)-lv;if(ch(.35+lv*.12)&&clear(m,c.x,c.y,p.x,p.y)){c.goal=null;c.mode='come';c.t=6}}
+  if(c.mode==='pet'){if(c.t<=0){c.mode='sit';c.t=rr(2,5)}}
+  else if(c.mode==='come'){v=78;c.dx=(p.x-c.x)/(d||1);c.dy=(p.y-c.y)/(d||1);if(d<34||c.t<=0){c.mode='sit';c.pose='sit';c.t=rr(4,8);v=0}}
+  else if(c.mode==='lure'){const z=c.to,D=Math.hypot(z.x-c.x,z.y-c.y);if(D<7){c.mode='eat';c.t=rr(4,6);const a=Math.atan2((w.bait?.y??c.y)-c.y,(w.bait?.x??c.x)-c.x);c.dx=Math.cos(a);c.dy=Math.sin(a)}else{v=125;if((c.think=(c.think||0)-dt)<=0){const a=Math.atan2(z.y-c.y,z.x-c.x);c.think=.12;if(clear(m,c.x,c.y,z.x,z.y)){c.dx=Math.cos(a);c.dy=Math.sin(a)}else{for(const o of[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3])if(clear(m,c.x,c.y,c.x+Math.cos(a+o)*50,c.y+Math.sin(a+o)*50)){c.dx=Math.cos(a+o);c.dy=Math.sin(a+o);c.think=.6;break}}}if(c.t<=0){c.mode='sit';c.t=2}}}
+  else if(c.mode==='eat'){if(c.t<=0){c.mode='sit';c.pose='sit';c.t=rr(1,4)}}
+  else if(c.mode==='play'){v=125;const a=Math.atan2(c.dy,c.dx)+(c.spin||1)*3.1*dt;c.dx=Math.cos(a);c.dy=Math.sin(a);if(c.t<=0){c.mode='sit';c.pose='sit';c.t=rr(2,5)}}
+  else if(c.mode==='sit'){if(c.t<=0){if(c.on)off(c);
+    else if(c.tr==='play'&&ch(.4)){c.mode='play';c.t=rr(1.6,3);c.spin=pick([-1,1]);const a=rr(0,6.3);c.dx=Math.cos(a);c.dy=Math.sin(a);const e=w.cats.find(q=>q!==c&&q.mode==='sit'&&!q.on&&Math.hypot(q.x-c.x,q.y-c.y)<120);if(e){e.mode='play';e.t=c.t;e.spin=c.spin;e.dx=-c.dx;e.dy=-c.dy}continue}
+    const s=ch({lazy:.75,box:.7,shy:.5}[c.tr]||.4)?mix(m.spots).find(s=>canSit(c,s)&&Math.hypot(s.gx-c.x,s.gy-c.y)<420&&clear(m,c.x,c.y,s.gx,s.gy)):null;
+    if(s){const D=Math.max(1,Math.hypot(s.gx-c.x,s.gy-c.y));c.goal=s;c.mode='walk';c.dx=(s.gx-c.x)/D;c.dy=(s.gy-c.y)/D;c.t=D/52+1.5}
+    else{for(let i=0;i<10;i++){const a=rr(0,7),l=rr(60,200);if(clear(m,c.x,c.y,c.x+Math.cos(a)*l,c.y+Math.sin(a)*l)){c.mode='walk';c.dx=Math.cos(a);c.dy=Math.sin(a);c.t=l/52;break}}if(c.mode==='sit')c.t=1}}}
+  else if(c.mode==='walk'){v=52;if(c.goal&&Math.hypot(c.goal.gx-c.x,c.goal.gy-c.y)<8){if(!c.goal.by){climb(c,c.goal);continue}c.goal=null;c.t=0}if(c.t<=0){c.goal=null;c.mode='sit';c.pose=pick(c.tr==='lazy'?['loaf','sleep']:['sit','loaf','sit','sleep']);c.t=rr(3,9)}}
+  if(v){const h=slide(m,c,c.dx*v*dt,c.dy*v*dt,8);if(h&&c.mode==='play')c.spin*=-1;if(h===2&&(c.mode==='walk'||c.mode==='come')){c.goal=null;c.mode='sit';c.t=1}c.ph+=v*dt*.13}}
+ for(const a of w.cats)if(!a.on&&a.mode==='sit')for(const b of w.cats)if(b!==a&&!b.on){const x=a.x-b.x,y=a.y-b.y,D=Math.hypot(x,y),r=15+((a.k.z>1.3)+(b.k.z>1.3))*6;if(D<r&&D>.01)slide(m,a,x/D*14*dt,y/D*14*dt,8)}}
