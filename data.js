@@ -134,27 +134,27 @@ const CATS=`茶トラ|1|tabby|d98a45|a85a20|f6e3cb|9a8a35|
 長靴の黒猫|1|socks|3a343e|221d26|ffffff|d9b83a|
 サビ白|1|calico|f6efe2|4a3428|ffffff|b0943a|
 灰トラの長毛|2|tabby|9a9ca2|4a4c54|ecebe8|8fae4a|L`.split('\n').map((l,i)=>{const[n,r,pat,b,d,w,e,o]=l.split('|'),h=c=>'#'+c.slice(0,6);return{i,n,r:+r,pat,b:h(b),d:h(d),w:h(w),e:h(e),o:o||''}});
-//  点 速さ 気づく距離 逃げ続ける秒 へとへと秒 出やすさ 罠・煮干しにかかる率 追いかけてさわった時にすり抜ける率
+//  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ 煮干しやまたたびにつられる率 網の成功率
 const RARE=[0,
- {pt:10,v:166,see:86,run:1.1,rest:2.4,w:24,lure:0.9,slip:0},
- {pt:15,v:176,see:96,run:1.2,rest:2.2,w:19,lure:0.85,slip:0},
- {pt:20,v:187,see:106,run:1.35,rest:2.0,w:15,lure:0.8,slip:0},
- {pt:30,v:198,see:116,run:1.5,rest:1.8,w:12,lure:0.7,slip:0.1},
- {pt:40,v:209,see:126,run:1.7,rest:1.6,w:10,lure:0.6,slip:0.25},
- {pt:60,v:220,see:137,run:1.9,rest:1.4,w:8,lure:0.48,slip:0.4},
- {pt:80,v:232,see:148,run:2.1,rest:1.2,w:5,lure:0.36,slip:0.55},
- {pt:110,v:244,see:159,run:2.3,rest:1.05,w:3.5,lure:0.26,slip:0.68},
- {pt:150,v:256,see:170,run:2.5,rest:0.9,w:2.5,lure:0.18,slip:0.8},
- {pt:200,v:268,see:182,run:2.8,rest:0.75,w:1,lure:0.12,slip:0.9},
- {pt:200,v:268,see:182,run:2.8,rest:0.75,w:0,lure:0.12,slip:0.8}];
+ {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:0.78},
+ {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:0.73},
+ {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:0.67},
+ {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:0.6},
+ {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.52},
+ {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.45},
+ {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.38},
+ {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.32},
+ {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.26},
+ {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.2},
+ {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.28}];
 const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
 const HEROES=[
- {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,reach:30,baits:6,traps:6,calm:1,radar:640},
- {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,reach:29,baits:6,traps:6,calm:1},
- {id:'fish',n:'魚屋のおじさん',s:'煮干し12個。猫に警戒されにくい',sp:176,reach:30,baits:12,traps:6,calm:.68},
- {id:'bear',n:'熊',s:'腕が長く、罠も10個',sp:178,reach:45,baits:6,traps:10,calm:1.12}];
+ {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:62,baits:4,mata:2,golds:2,traps:2,calm:1,radar:760},
+ {id:'boy',n:'男の子',s:'足が速い。金の網を4つ持つ',sp:210,net:62,baits:4,mata:2,golds:4,traps:2,calm:1},
+ {id:'fish',n:'魚屋のおじさん',s:'煮干し8個。猫に気づかれにくい',sp:176,net:62,baits:8,mata:2,golds:2,traps:2,calm:.74},
+ {id:'bear',n:'熊',s:'網が遠くまで届く。足音は大きい',sp:178,net:84,baits:4,mata:3,golds:2,traps:3,calm:1.12}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
  city:{lv:1,n:'都会',d:'猫はゆっくり。建物が多く、見失いやすい',sp:.8},
@@ -351,8 +351,8 @@ TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*10/TRIP.len
 const WORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n));
 WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
-const GOAL=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
-for(const p of PLACES){[p.bz,p.sv]=GOAL;p.sp=p.area==='worldx'?1.2:.84+.032*p.dif;p.eye=.82+.018*p.dif;p.cats=62}
+const GOAL=[500,900],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
+for(const p of PLACES){[p.bz,p.sv]=GOAL;p.sp=p.area==='worldx'?1.2:.84+.032*p.dif;p.eye=.82+.036*p.dif;p.cats=24}
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
 const medalFor=(p,score,dex)=>score>=p.sv?(dex[p.cat.i]?3:2):score>=p.bz?1:0;
