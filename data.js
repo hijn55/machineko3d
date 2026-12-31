@@ -136,17 +136,17 @@ const CATS=`茶トラ|1|tabby|d98a45|a85a20|f6e3cb|9a8a35|
 灰トラの長毛|2|tabby|9a9ca2|4a4c54|ecebe8|8fae4a|L`.split('\n').map((l,i)=>{const[n,r,pat,b,d,w,e,o]=l.split('|'),h=c=>'#'+c.slice(0,6);return{i,n,r:+r,pat,b:h(b),d:h(d),w:h(w),e:h(e),o:o||''}});
 //  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ 煮干しやまたたびにつられる率 網と罠の確率にかける倍率
 const RARE=[0,
- {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:1.3},
- {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:1.2},
- {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:1.1},
- {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:1},
- {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:.85},
- {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:.7},
- {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:.55},
- {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:.42},
- {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:.32},
- {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:.22},
- {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:.35}];
+ {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:1.25},
+ {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:1.13},
+ {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:1},
+ {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:0.84},
+ {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.67},
+ {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.55},
+ {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.44},
+ {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.35},
+ {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.27},
+ {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.2},
+ {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.31}];
 const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
@@ -165,11 +165,11 @@ const M=20,LURES={
 const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
 const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。off はなくした網（番号は記録のために残す）
  {n:'普通のあみ',sn:'普通のあみ',p:.2,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
- {n:'大型網',sn:'大型網',p:.3,price:300,use:10,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52'},
+ {n:'大型網',sn:'大型網',p:.29,price:200,use:5,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52'},
  {off:1,n:'強化網',back:80},
- {n:'透明網',sn:'透明網',p:.5,use:5,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
+ {n:'透明網',sn:'透明網',p:.42,use:5,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
- {n:'黄金網',sn:'黄金網',p:.65,use:2,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
+ {n:'黄金網',sn:'黄金網',p:.5,use:2,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
  {off:1,n:'虹色網',back:120},
  {off:1,n:'ダイヤモンド網',back:150},
  {n:'神秘の網',sn:'神秘の網',p:.95,use:1,keep:.05,kd:'all',st:5,sz:5,fs:5,c:'#18b89a',s:'5%で消えない'}],ROCKET={n:'ロケットランチャー網',p:.9,price:3000,use:3};// ロケットは撃てる数
@@ -430,7 +430,7 @@ WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
 const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900],anc:[1e9,1e9]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
-const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[240,420],[260,460],[350,600],[380,680],[650,1050],[850,1400]];
+const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[210,370],[240,420],[310,530],[360,620],[470,800],[650,1100]];
 for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=28}
 const ancW=k=>k.r>9?1:k.r>8?2:3,rareW=(p,r)=>p.anc?p.nat.reduce((a,k)=>a+(k.r===r?ancW(k):0),0):RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
@@ -841,11 +841,11 @@ for(const l of `プロアイルルス|6|spot|a88a62|5a4228|e8d8b8|b0a03a|RSL|.92
 ヨーロッパジャガー|8|jaguar|a89070|33281e|ece0c8|b0a84a|RL|1.56|tsuri|w|b|1.12|森にいた、大きなジャガーの仲間`.split('\n')){const[n,r,pat,b,d,w,e,o,z,...f]=l.split('|');LOOKS[n]=f;CATS.push({i:CATS.length,n,r:+r,pat,b:'#'+b,d:'#'+d,w:'#'+w,e:'#'+e,o,z:+z,wild:true,old:1,memo:f[4]})}
 
 // ---- 古代。世界の街を全部クリアすると、古い時代から順に行ける。そこには古代のネコ科しかいない
-const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|2.2|1700|2700|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
-牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.7|1700|2700|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
-火の山|約200万年前|火山と狩人|volc|小さな火山|volcano|1|1.6|1700|2800|5000|ジャイアントチーター|メガンテレオン,ディノフェリス,シヴァパンテラ,バリンゴライオン,リゾスミロドン
-タールの谷|約3万年前|剣歯虎の王国|bones|大きな化石|hill|2|1.6|1800|2900|5500|スミロドン・ポピュレーター|スミロドン・グラキリス,スミロドン・ファタリス,クセノスミルス,ミラキノニクス,アメリカライオン
-氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.6|1800|3000|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
+const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|2.2|1600|2500|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
+牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.7|1400|2400|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
+火の山|約200万年前|火山と狩人|volc|小さな火山|volcano|1|1.6|1400|2500|5000|ジャイアントチーター|メガンテレオン,ディノフェリス,シヴァパンテラ,バリンゴライオン,リゾスミロドン
+タールの谷|約3万年前|剣歯虎の王国|bones|大きな化石|hill|2|1.6|1400|2500|5500|スミロドン・ポピュレーター|スミロドン・グラキリス,スミロドン・ファタリス,クセノスミルス,ミラキノニクス,アメリカライオン
+氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.6|1500|2600|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
 
 // ---- わが家のお世話。ごはんは街で1回あそぶたびに1匹1食へる。寝床と遊び場は、何匹分あるか
 const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,80],['ふかふか',10,180],['猫のおうち',30,480]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,80],['トンネル',10,180],['アスレチック',30,480]]}},CAP0=5,JOYOK=60;
