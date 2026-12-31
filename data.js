@@ -639,6 +639,6 @@ const RECIPES=[
 // ---- 猫が持っている物。体質と珍しさで変わる
 const HOLD={norm:['fry','fry','herb'],big:['iron','iron','fry'],strong:['iron','heavy'],wary:['silk'],fast:['heavy','silk','herb'],rare:['gold','gold','gfry'],odd:['rain','silk','herb']};
 const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':x<.75?'bell':'dia';if(x<.015+.008*k.r)return'bell';if(R()>.32+.04*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
-// ---- 神秘の星。1回あそぶと 0.1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
+// ---- 神秘の星。1回あそぶと 1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
 TODS.push({n:'星空',top:'#1c1250',low:'#b877d8',sun:'#ffe4ff',si:1.5,hs:'#c0b0ff',hg:'#8a68a8',hi:.95,dir:[-300,380,250],ex:1.05});
-const STARP=.001,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:1.7,cats:34,cat:null};
+const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:1.7,cats:34,cat:null};
