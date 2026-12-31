@@ -154,9 +154,10 @@ CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r
 // like は、とくに引きよせる猫
 // up は、範囲の中の猫に網を投げた時の、つかまえる確率の倍率
 const M=20,LURES={
- bait:{n:'煮干し',m:10,price:40,add:0,eat:6,up:1.15,like:c=>kindOf(c.k)==='norm'},
- food:{n:'ネコ缶',m:15,price:120,add:.15,eat:9,up:1.3,like:c=>c.tr==='food'},
- can:{n:'高級ネコ缶',m:20,price:320,add:.3,eat:12,up:1.45,like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
+ bait:{n:'煮干し',m:10,price:20,add:0,eat:6,up:1.15,like:c=>kindOf(c.k)==='norm'},
+ katsuo:{n:'かつおぶし',m:12,price:35,add:.08,eat:7,up:1.2,like:c=>c.tr==='lazy'},
+ food:{n:'ネコ缶',m:15,price:50,add:.15,eat:9,up:1.3,like:c=>c.tr==='food'},
+ can:{n:'高級ネコ缶',m:20,add:.3,eat:12,up:1.45,like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
  gcan:{n:'幻のネコ缶',m:28,add:.5,eat:15,up:1.7,like:c=>c.k.r>7||!!c.k.loc}};
 for(const o of Object.values(LURES))o.s=`${o.m}m先の猫が集まる<br>捕獲率${o.up}倍`;
 const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近くを通っただけで作動'}};
@@ -666,25 +667,27 @@ const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd
 // ---- 育てる物。t は遊ぶ回数、y は実る数、lv は必要な「育てる力」
 const CROPS={
  fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,lv:0,c:'#7fb2cc'},
+ bon:{n:'カツオの稚魚',o:'カツオ',tank:1,t:3,y:2,lv:1,c:'#3f5f9a'},
+ tuna:{n:'マグロの稚魚',o:'マグロ',tank:2,t:4,y:2,lv:3,c:'#c2453f'},
  iron:{n:'鉄のタネ',o:'鉄',t:3,y:2,lv:1,c:'#7d8894'},
  silk:{n:'絹のタネ',o:'絹糸',t:4,y:1,lv:2,c:'#e9dcc4'},
  heavy:{n:'重力のタネ',o:'重力石',t:4,y:1,lv:4,c:'#7d4fc4'},
  gold:{n:'金のタネ',o:'金鉱石',t:5,y:1,lv:5,c:'#e0a010'},
  rain:{n:'虹のタネ',o:'虹の糸',t:6,y:1,lv:6,c:'#e0559a'},
- gfry:{n:'黄金の稚魚',o:'黄金の魚',tank:3,t:6,y:1,lv:7,c:'#f0b020'},
+ gfry:{n:'幻の稚魚',o:'幻の魚',tank:3,t:6,y:1,lv:7,c:'#f0b020'},
  dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:7,y:1,lv:8,c:'#4cc4ec'},
  star:{n:'星のタネ',o:'星のかけら',t:8,y:1,lv:10,c:'#18b89a'}},CK=Object.keys(CROPS);
 const BEDS=[0,0,2,4,6,8],bedN=l=>BEDS.filter(x=>x<=l).length;
 // ---- いけすと作業台のグレードアップ。[値段, できるようになること]。いけすの品の tank と、作る物の w が必要な段
-const GRADE={tank:{n:'いけす',l:[[0,'1面'],[800,'いけすが2面になる'],[3000,'黄金の稚魚を放せる'],[8000,'いけすが3面になる']]},
- work:{n:'作業台',l:[[0,''],[1000,'大型網と高級ネコ缶が作れる'],[3500,'透明網が作れる'],[8000,'黄金網と幻のネコ缶が作れる'],[15000,'神秘の網が作れる']]}},TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
+const GRADE={tank:{n:'いけす',l:[[0,'1面'],[500,'いけすが2面になり、マグロを放せる'],[1500,'幻の稚魚を放せる'],[4000,'いけすが3面になる']]},
+ work:{n:'作業台',l:[[0,''],[600,'大型網と高級ネコ缶が作れる'],[1800,'透明網が作れる'],[4000,'黄金網と幻のネコ缶が作れる'],[8000,'神秘の網が作れる']]}},TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
 // ---- 加工。o は品、net は網の番号、lv は必要な「加工する力」
 const RECIPES=[
- {o:'bait',n:2,m:{fry:1},lv:0,w:1},{o:'food',n:1,m:{fry:2},lv:1,w:1},{o:'can',n:1,m:{fry:4},lv:3,w:2},{o:'gcan',n:1,m:{gfry:1,fry:2},lv:7,w:4},
+ {o:'bait',n:2,m:{fry:1},lv:0,w:1},{o:'katsuo',n:2,m:{bon:1},lv:1,w:1},{o:'food',n:1,m:{bon:1,fry:1},lv:1,w:1},{o:'can',n:1,m:{tuna:1,bon:1},lv:3,w:2},{o:'gcan',n:1,m:{gfry:1,tuna:1},lv:7,w:4},
  {net:1,m:{iron:3},lv:2,w:2},{net:3,m:{silk:3},lv:4,w:3},{net:5,m:{gold:3,heavy:2},lv:6,w:4},{net:8,m:{star:2,dia:1,rain:1},lv:10,w:5}];
 // ---- 猫が持っている物。体質と珍しさで変わる
-const HOLD={norm:['fry','fry','iron'],big:['iron','iron','fry'],strong:['iron','heavy'],wary:['silk'],fast:['heavy','silk'],rare:['gold','gold','gfry'],odd:['rain','silk']};
-const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':'dia';if(R()>.25+.03*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
+const HOLD={norm:['fry','bon','tuna','fry','iron'],big:['iron','iron','tuna'],strong:['iron','heavy'],wary:['silk','silk','tuna'],fast:['heavy','silk','bon'],rare:['gold','gold','gfry'],odd:['rain','silk']};
+const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':'dia';if(R()>.25+.03*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';if(k.r>3&&y<.3)return'gfry';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
 // ---- 神秘の星。1回あそぶと 1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
 TODS.push({n:'星空',top:'#1c1250',low:'#b877d8',sun:'#ffe4ff',si:1.5,hs:'#c0b0ff',hg:'#8a68a8',hi:.95,dir:[-300,380,250],ex:1.05});
 const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:2.6,cats:34,cat:null};
