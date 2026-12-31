@@ -428,11 +428,11 @@ TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*9/TRIP.leng
 const OLDWORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n)),WORLD=OLDWORLD.slice().sort((a,b)=>PLACES[a].fare-PLACES[b].fare);
 WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
-const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
+const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900],anc:[1e9,1e9]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
 const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[240,420],[260,460],[350,600],[380,680],[650,1050],[850,1400]];
 for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=28}
-const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
+const ancW=k=>k.r>9?1:k.r>8?2:3,rareW=(p,r)=>p.anc?p.nat.reduce((a,k)=>a+(k.r===r?ancW(k):0),0):RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
 const STMAX=10,STATS=[
  {off:1},
@@ -618,29 +618,32 @@ for(const l of `サビイロネコ|7|spot|a88468|6a3e28|f4e4d0|b89a3a||.8|
 ジャングルキャット|7|solid|b09468|6a5030|ecdcbc|c8b03a|EQ|1.18|
 ベンガルヤマネコ|7|spot|d8a45c|3a2414|fff4e0|c0983a|R|1|
 マレーヤマネコ|8|solid|6e4a3c|4a2e24|e8d8c8|b0903a|R|.94|
-ジョフロワネコ|8|cheetah|a89880|1e1a18|f0e6d4|c0a03a|R|1|
+ジョフロイネコ|8|cheetah|a89880|1e1a18|f0e6d4|c0a03a|R|1|
 コドコド|8|spot|8a6444|2c1c12|e4ccaa|b0a03a|R|.86|
-パンパスネコ|8|tiger|b8a07c|6a4a30|f0e4cc|c8a03a|L|1.04|
+パンパスキャット|8|tiger|b8a07c|6a4a30|f0e4cc|c8a03a|L|1.04|
 カナダオオヤマネコ|8|solid|b4aca4|6a6058|f8f4ee|d8b84a|LBQ|1.3|
 ジャガランディ|9|solid|8a4a34|3a2a22|785c4c|b88a3a|R|1.12|
 マーブルキャット|9|clouded|a07850|2c1c14|ecd4b0|b8903a|LR|1.04|
 アジアゴールデンキャット|9|solid|c87434|8a4418|f8dcb4|a8a03a|R|1.25|
 アフリカゴールデンキャット|9|spot|b07a54|6a4028|f0dcc4|a89a4a|R|1.28|
-アンデスヤマネコ|10|tiger|a8a8ac|6a5a52|f4f2ee|c0a84a|LR|1.08|
+アンデスネコ|10|tiger|a8a8ac|6a5a52|f4f2ee|c0a84a|LR|1.08|
 ボルネオヤマネコ|10|solid|9a4a28|6a2c14|f0ccac|a89a3a|R|1.06|
-スペインオオヤマネコ|9|cheetah|c09468|2a1e16|fbf0dc|b8a84a|LBQ|1.34|
+イベリアオオヤマネコ|9|cheetah|c09468|2a1e16|fbf0dc|b8a84a|LBQ|1.34|
 スンダウンピョウ|10|clouded|8a7a68|1e1814|dccfb8|b09a4a|R|1.36|
 クロヒョウ|10|leopard|2a262c|100e12|343038|c8d84a|R|1.55|
 キングチーター|10|jaguar|ecc88c|20160e|fff8e8|c8903a|RT|1.52|
 ホワイトタイガー|10|bigtiger|f4f2ee|2a2628|ffffff|6ab8e8|R|1.8|
 ホワイトライオン|10|solid|f6ecd8|dccaa4|ffffff|5aa8d8|R|1.8|lion`.split('\n')){const[n,r,pat,b,d,w,e,o,z,acc]=l.split('|');add({n,r:+r,pat,b:H(b),d:H(d),w:H(w),e:H(e),o,acc:acc||undefined,c1:'#efe0c0',c2:'#fbf4e4',z:+z,wild:true})}}
+{const H=c=>c&&'#'+c,add=o=>CATS.push({i:CATS.length,...o});for(const l of `オンシラ|8|spot|d0a468|3a2414|fbf0d8|b8923a|R|.88
+ミナミオンシラ|8|leopard|c49258|2a1a10|f6e6cc|a8983a|R|.92
+スンダベンガルヤマネコ|8|spot|b8824c|2a1a10|f4e2c4|c0a03a|R|.96`.split('\n')){const[n,r,pat,b,d,w,e,o,z]=l.split('|');add({n,r:+r,pat,b:H(b),d:H(d),w:H(w),e:H(e),o,z:+z,wild:true})}}
 // その土地で出会いやすい、野生のネコ科
 for(const l of `長崎県|ツシマヤマネコ
 沖縄県|イリオモテヤマネコ
 北海道|オオヤマネコ
 ソウル|ベンガルヤマネコ,トラ
 北京|マヌルネコ,ハイイロネコ,ユキヒョウ
-シンガポール|マレーヤマネコ,マーブルキャット,スンダウンピョウ,ボルネオヤマネコ
+シンガポール|スンダベンガルヤマネコ,マレーヤマネコ,マーブルキャット,スンダウンピョウ,ボルネオヤマネコ
 バンコク|アジアゴールデンキャット,スナドリネコ,ウンピョウ
 アグラ|サビイロネコ,ジャングルキャット,トラ,ホワイトタイガー
 ドバイ|スナネコ,カラカル,ヒョウ
@@ -652,11 +655,11 @@ for(const l of `長崎県|ツシマヤマネコ
 パリ|オオヤマネコ,ヨーロッパヤマネコ
 ロンドン|ヨーロッパヤマネコ,クロヒョウ
 アムステルダム|ヨーロッパヤマネコ
-バルセロナ|スペインオオヤマネコ
+バルセロナ|イベリアオオヤマネコ
 モスクワ|オオヤマネコ,マヌルネコ,ユキヒョウ
 サンフランシスコ|ボブキャット,ピューマ
 ニューヨーク|ボブキャット,カナダオオヤマネコ,ピューマ
-リオデジャネイロ|オセロット,マーゲイ,ジャガランディ,パンパスネコ,ジャガー`.split('\n')){const[p,k]=l.split('|');PLACES.find(q=>q.n===p).nat=k.split(',').map(n=>CATS.find(c=>c.n===n))}
+リオデジャネイロ|オンシラ,ミナミオンシラ,オセロット,マーゲイ,ジャガランディ,パンパスキャット,ジャガー`.split('\n')){const[p,k]=l.split('|');PLACES.find(q=>q.n===p).nat=k.split(',').map(n=>CATS.find(c=>c.n===n))}
 
 // ---- 猫の体質。網との相性が決まる
 const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
@@ -686,3 +689,165 @@ const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':x<.75?
 // ---- 神秘の星。1回あそぶと 1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
 TODS.push({n:'星空',top:'#1c1250',low:'#b877d8',sun:'#ffe4ff',si:1.5,hs:'#c0b0ff',hg:'#8a68a8',hi:.95,dir:[-300,380,250],ex:1.05});
 const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:2.6,cats:34,cat:null};
+
+// ---- 猫の見た目の個性。目つき・口元・頭の形・体つき・しっぽ・模様。種類ごとにいつも同じ
+const EYEN={maru:'まんまる',neko:'猫目',tsuri:'つり目',sharp:'するどい',nemu:'ねむそう',tare:'たれ目',pico:'つぶら',king:'王者の目'};
+// 名前|目|口|頭|体つき|鼻
+const LOOKS=Object.fromEntries(`ペルシャ|maru|he|f|1.12|r
+ヒマラヤン|maru|he|f|1.1|b
+チンチラ|maru|w|f|1.08|r
+エキゾチックショートヘア|nemu|he|f|1.14|r
+ミヌエット|maru|w|f|1.05|p
+ブリティッシュショートヘア|maru|grin|f|1.16|b
+ブリティッシュロングヘア|maru|w|f|1.12|b
+シャルトリュー|nemu|grin|f|1.16|b
+スコティッシュフォールド|maru|w|f|1.08|p
+スコティッシュストレート|pico|w|f|1.06|p
+フォールデックス|maru|he|f|1.1|p
+シャム|tsuri|flat|w|.88|b
+タイ|tsuri|w|w|.94|b
+オリエンタル|tsuri|flat|w|.84|b
+バリニーズ|tsuri|w|w|.9|b
+トンキニーズ|tare|w|w|.94|b
+バーミーズ|maru|grin|0|1.06|b
+ロシアンブルー|neko|grin|w|.92|b
+コラット|maru|w|w|.96|b
+アビシニアン|neko|w|w|.9|r
+ソマリ|neko|w|w|.94|r
+エジプシャンマウ|tsuri|he|w|.92|r
+アラビアンマウ|tsuri|flat|w|.94|b
+ベンガル|sharp|fang|w|1|r
+スノーベンガル|sharp|flat|w|1|p
+サバンナ|sharp|flat|w|.9|b
+トイガー|sharp|fang|b|1.02|r
+ホワイトトイガー|sharp|fang|b|1.04|p
+チャウシー|sharp|flat|w|.96|b
+セレンゲティ|neko|flat|w|.9|r
+オシキャット|neko|w|0|1|r
+メインクーン|sharp|w|b|1.06|r
+ノルウェージャンフォレスト|tsuri|w|b|1.06|p
+サイベリアン|neko|grin|b|1.1|r
+ラグドール|tare|w|0|1.1|b
+ラガマフィン|tare|w|f|1.14|p
+バーマン|maru|w|0|1.06|b
+ボンベイ|neko|flat|0|1.02|b
+マンチカン|maru|grin|0|1.08|p
+シンガプーラ|maru|w|w|.9|r
+スフィンクス|tsuri|he|w|.94|p
+ピーターボールド|tsuri|flat|w|.86|p
+バンビーノ|maru|he|w|.98|p
+ドンスコイ|neko|he|w|1|p
+ライコイ|sharp|fang|w|.9|b
+デボンレックス|maru|grin|w|.88|p
+コーニッシュレックス|tsuri|w|w|.82|p
+ピクシーボブ|sharp|flat|b|1.12|r
+ターキッシュアンゴラ|neko|w|w|.92|p
+ターキッシュバン|neko|w|0|1.04|p
+カオマニー|neko|w|0|.98|p
+マンクス|pico|w|0|1.14|r
+黒猫|neko|w|0|.98|b
+白猫|pico|w|0|1|p
+三毛猫|maru|w|0|1|p
+サビ猫|tsuri|flat|0|1|r
+茶トラ|tare|grin|0|1.12|p
+キジトラ|neko|w|0|1|r
+サバトラ|tsuri|w|0|1|r
+ハチワレ|maru|pero|0|1.02|p
+グレー猫|nemu|w|0|1.06|b
+オスの三毛猫|sharp|grin|0|1.1|p
+ゴールデン猫|king|grin|0|1.05|b
+ボブキャット|sharp|fang|b|1.02|r
+マヌルネコ|king|he|f|1.26|r
+スナネコ|maru|w|f|1|b
+スナドリネコ|sharp|he|b|1.12|r
+クロアシネコ|maru|w|0|.96|b
+サーバル|tsuri|flat|w|.86|b
+カラカル|sharp|flat|w|.96|b
+オセロット|neko|w|b|1|p
+マーゲイ|maru|w|0|.94|p
+オオヤマネコ|sharp|flat|b|1.08|r
+カナダオオヤマネコ|king|he|b|1.14|r
+イベリアオオヤマネコ|sharp|fang|b|1|b
+ツシマヤマネコ|neko|w|0|1.06|r
+イリオモテヤマネコ|nemu|he|0|1.08|r
+チーター|king|flat|w|.82|b
+キングチーター|king|fang|w|.84|b
+ヒョウ|king|flat|b|.98|r
+クロヒョウ|sharp|fang|b|.98|b
+ピューマ|king|w|b|.98|p
+ジャガー|king|fang|b|1.16|b
+ユキヒョウ|neko|w|b|1.08|p
+ウンピョウ|tsuri|fang|b|.98|p
+スンダウンピョウ|sharp|fang|b|.98|b
+トラ|king|he|b|1.1|r
+ホワイトタイガー|king|flat|b|1.1|p
+ライオン|king|he|b|1.08|b
+ホワイトライオン|nemu|w|b|1.08|p
+サビイロネコ|maru|w|0|.92|r
+リビアヤマネコ|tsuri|w|w|.94|r
+ヨーロッパヤマネコ|sharp|he|0|1.14|r
+ハイイロネコ|neko|flat|0|1.04|p
+ジャングルキャット|sharp|flat|w|.96|r
+ベンガルヤマネコ|maru|w|0|.98|b
+マレーヤマネコ|pico|w|w|.92|p
+ジョフロイネコ|neko|w|0|.98|p
+コドコド|pico|w|0|1.04|p
+パンパスキャット|nemu|flat|0|1.08|p
+ジャガランディ|pico|flat|w|.86|b
+マーブルキャット|maru|he|0|1|b
+アジアゴールデンキャット|king|flat|b|1.04|r
+アフリカゴールデンキャット|nemu|he|b|1.08|b
+アンデスネコ|neko|w|0|1.06|b
+ボルネオヤマネコ|tsuri|flat|0|.96|r
+オンシラ|maru|w|w|.88|p
+ミナミオンシラ|neko|w|w|.9|p
+スンダベンガルヤマネコ|tsuri|w|0|.94|b`.split('\n').map(l=>{const[n,...a]=l.split('|');return[n,a]}));
+const lookOf=k=>{if(k._l)return k._l;const f=LOOKS[k.n]||LOOKS['*'+k.pat+k.old],h=n=>{let x=Math.imul((k.i??0)*31+n*977+7,2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;return(x>>>8)%1000/1000},pk=(n,l)=>{let t=0;for(const e of l)t+=e[1];let v=h(n)*t;for(const e of l)if((v-=e[1])<0)return e[0];return l[0][0]},W=k.wild,o=k.o||'',big=W&&k.z>1.3,solid=['solid','point','mitt','curl'].includes(k.pat);
+ const q={eye:f?.[0]||pk(1,big?[['king',5],['sharp',3],['neko',1]]:[['maru',24],['neko',18],['tsuri',15],['sharp',11],['nemu',11],['tare',11],['pico',12]]),mouth:f?.[1]||pk(2,big?[['flat',3],['he',3],['fang',3]]:[['w',36],['grin',15],['he',13],['flat',10],['fang',14],['pero',10]]),head:f?.[2]||pk(3,big?[['b',1]]:o.includes('E')||o.includes('H')?[['w',1]]:o.includes('X')?[['b',2],['f',2],['0',1]]:[['0',6],['f',3],['w',2]]),fat:+(f?.[3]||pk(4,[['1',5],['1.16',3],['.9',2],['1.26',1]])),nose:f?.[4]||(dark2(k.b)||k.pat==='point'?'b':pk(5,[['p',6],['r',3],['t',2],['b',1]])),tail:W?'n':pk(6,[['n',10],['K',3],['C',3],['U',3]]),sd:h(7)<.5?-1:1};
+ q.fat=1+(q.fat-1)*1.45;q.leg=o.includes('S')?1:q.fat>1.15?.86:q.fat<.92?1.14:1;q.hd=W?(big?.96:1):q.fat>1.3?.95:q.fat<.92?.95:pk(14,[[1,4],[1.07,2],[.95,2]]);
+ q.ex=q.eye==='pico'?4:q.head==='w'?3.5:q.head==='f'?4:q.eye==='king'?3.55:3.75;q.nz=big?1.45:q.head==='b'?1.2:q.head==='f'?.9:1;q.cheek=W?q.eye==='maru'?1:0:pk(8,[[0,2],[1,5],[2,2]]);q.soft=q.eye==='maru'||q.eye==='pico';q.lash=!W&&h(9)<.3;q.mole=!W&&h(10)<.07;q.freck=!W&&h(11)<.1;
+ q.brow=W?big?1:0:solid&&h(12)<.22?2:q.eye==='sharp'&&h(12)<.6?1:h(12)>.93?3:0;
+ q.mark=W?big||k.old?'snout':'':solid||k.pat==='van'||k.pat==='bi'||k.pat==='cow'?pk(13,[['',44],['heart',9],['blaze',9],['hige',9],['patch',10],['cap',8],['chin',8],['spot3',8]]):k.pat==='tabby'||k.pat==='classic'||k.pat==='spot'||k.pat==='tiger'?pk(13,[['',5],['blaze',2],['chin',2],['mask',1],['saddle',2]]):'';if(k.gold||k.pat==='gold')q.mark='';return k._l=q};
+const dark2=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<92};
+
+// ---- 古代のネコ科。名前|レア度|柄|地色|濃い色|白い所|目|特徴|大きさ|目つき|口|頭|体つき|ひとこと
+// 特徴 Z長い牙 Y短めの牙 V肩が大きい W冬毛
+for(const l of `プロアイルルス|6|spot|a88a62|5a4228|e8d8b8|b0a03a|RSL|.92|pico|w|w|.9|約2500万年前。ネコ科のご先祖
+プセウダエルルス|7|spot|b8905c|4e3822|f0e0bc|a8b03a|R|1.1|neko|w|w|.94|多くのネコ科の祖先といわれる
+スティリオフェリス|7|tabby|c09a6c|6a4c2e|f4e6c8|9ab04a|R|1.04|maru|w|0|1|中新世のヨーロッパにいた小型のネコ
+プリスティフェリス|8|classic|9c7c58|46321e|ecdcc0|c0a83a|R|1.06|tare|w|0|1.04|小さなネコたちの古い仲間
+ヴィレタイルルス|8|leopard|c08a50|2e1c10|f6e4c4|b8a83a|RV|1.42|sharp|flat|b|1|ピューマに近いといわれる
+メタイルルス|7|solid|b07c4c|6a4426|f0dcb8|a8a03a|RY|1.34|neko|fang|w|.96|うすい牙を持つ、すらりとした狩人
+プロメガンテレオン|8|spot|c49a5c|3e2a18|f6e8c6|b8a03a|RY|1.32|sharp|flat|b|.98|木登りが得意だったらしい
+パラマカイロドゥス|8|clouded|a8804c|2e2014|ecdab4|c0a43a|RY|1.36|tsuri|fang|b|1|剣歯虎の古い仲間
+マカイロドゥス|9|bigtiger|cc9048|2a1c12|fbecc8|c8a03a|RZV|1.66|king|he|b|1.06|ライオンほどの大きな剣歯虎
+アンフィマカイロドゥス|9|jaguar|b8884c|2c1e14|f4e2bc|b89a3a|RZV|1.72|sharp|flat|b|1.08|長い前あしで獲物をおさえた
+ロコトゥンジャイルルス|9|cheetah|d4a858|2c1e12|fbeecc|b8a83a|RYV|1.56|tsuri|flat|b|.92|アフリカにいた、あしの長い剣歯虎
+スミロドン・グラキリス|8|spot|bc8a54|4a3018|f4e2c0|c0a03a|RBZV|1.42|sharp|w|b|1.04|3種のうち、いちばん小さい
+スミロドン・ファタリス|9|solid|b87a44|6e4222|f2dcb4|c8a03a|RBZV|1.62|king|fang|b|1.14|タールの池から、たくさん見つかった
+スミロドン・ポピュレーター|10|bigtiger|a8663a|2a160e|f4d8ac|e0b03a|RBZVX|1.72|king|he|b|1.2|最大の剣歯虎。牙は28センチ
+クセノスミルス|9|clouded|9a7a5c|2a1e18|e6d6bc|b8b03a|RBYV|1.56|nemu|fang|b|1.22|がっしりした体と、サメのような歯
+リゾスミロドン|8|leopard|c8984c|3a2616|f8e6bc|a8a03a|RBYV|1.36|maru|fang|b|1.06|フロリダで見つかった、小がらな仲間
+ミラキノニクス|9|cheetah|d8b478|5a3e22|fdf2d6|c89a3a|RT|1.5|king|flat|w|.8|チーターそっくりの、アメリカの俊足
+アメリカライオン|10|solid|d0a468|9a6c3c|f8e8c8|c08a2a|RV|1.86|king|flat|b|1.04|今のライオンより大きかった
+メガンテレオン|9|leopard|c48c4c|33200f|f6e2b8|b8a43a|RBZV|1.46|tsuri|he|b|1.06|長い牙と、力強い前あし
+ディノフェリス|9|solid|4a3c3c|2a2022|6e5c58|c8c03a|RYV|1.5|sharp|fang|b|1|暗い所で待ちぶせしたらしい
+ジャイアントチーター|10|cheetah|e8c078|2a1c12|fff4d8|c8882a|RTL|1.76|king|w|w|.88|今のチーターの倍ほどの重さ
+シヴァパンテラ|9|jaguar|d8ac64|3a2616|fbeed0|b8903a|RT|1.62|sharp|w|w|.92|アジアにいた大きなチーターの仲間
+バリンゴライオン|9|solid|c8904c|8a5a2c|f4deb4|b8902a|RV|1.74|nemu|he|b|1.08|東アフリカの大昔のライオン
+ホモテリウム|10|spot|d8c8ac|8a745a|fffaee|c0a84a|RBYVL|1.66|king|flat|b|.96|あしが長く、寒い草原を走った
+ホラアナライオン|10|solid|e0ccaa|b89c74|fffaf0|c8a04a|RVL|1.84|king|he|b|1.1|洞窟の壁画に描かれた、氷河期のライオン
+モスバッハライオン|9|solid|b88a5c|7c5838|f0dcbc|b8a03a|RVL|1.86|sharp|flat|b|1.08|ヨーロッパ最大級のライオン
+ヨーロッパジャガー|8|jaguar|a89070|33281e|ece0c8|b0a84a|RL|1.56|tsuri|w|b|1.12|森にいた、大きなジャガーの仲間`.split('\n')){const[n,r,pat,b,d,w,e,o,z,...f]=l.split('|');LOOKS[n]=f;CATS.push({i:CATS.length,n,r:+r,pat,b:'#'+b,d:'#'+d,w:'#'+w,e:'#'+e,o,z:+z,wild:true,old:1,memo:f[4]})}
+
+// ---- 古代。世界の街を全部クリアすると、古い時代から順に行ける。そこには古代のネコ科しかいない
+const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|2.2|1700|2700|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
+牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.7|1700|2700|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
+火の山|約200万年前|火山と狩人|volc|小さな火山|volcano|1|1.6|1700|2800|5000|ジャイアントチーター|メガンテレオン,ディノフェリス,シヴァパンテラ,バリンゴライオン,リゾスミロドン
+タールの谷|約3万年前|剣歯虎の王国|bones|大きな化石|hill|2|1.6|1800|2900|5500|スミロドン・ポピュレーター|スミロドン・グラキリス,スミロドン・ファタリス,クセノスミルス,ミラキノニクス,アメリカライオン
+氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.6|1800|3000|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
+
+// ---- わが家のお世話。ごはんは街で1回あそぶたびに1匹1食へる。寝床と遊び場は、何匹分あるか
+const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,80],['ふかふか',10,180],['猫のおうち',30,480]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,80],['トンネル',10,180],['アスレチック',30,480]]}},CAP0=5,JOYOK=60;
+const capOf=(s,k)=>CAP0+s.house[k].reduce((a,n,i)=>a+n*CARE[k].l[i][1],0),ownOf=s=>CATS.filter(k=>s.dex[k.i]&&!s.away?.[k.i]);
+const careOf=(s,n=ownOf(s).length)=>{const q=(a,b)=>b?Math.min(100,Math.round(a/b*100)):100,food=q(s.house.food,n),bed=q(capOf(s,'bed'),n),play=q(capOf(s,'play'),n);return{n,food,bed,play,joy:Math.round(food*.4+bed*.3+play*.3),low:food<=bed&&food<=play?'food':bed<=play?'bed':'play'}};
