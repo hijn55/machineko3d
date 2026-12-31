@@ -151,9 +151,28 @@ const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
 // ---- お店の品。右にいくほど高くて良い。範囲は 1m=20
-const M=20,LURES={bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる'},food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'15m先まで。長く食べる'},mata:{n:'マタタビ',m:20,price:130,add:.3,eat:3,s:'20m先まで。うとうとする'}};
+// like は、とくに引きよせる猫。zz は食べたり使ったりした猫がうとうとする品
+const M=20,LURES={
+ bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる',like:c=>kindOf(c.k)==='norm'},
+ food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'くいしんぼうの猫が大好き',like:c=>c.tr==='food'},
+ toy:{n:'猫じゃらし',m:12,add:.1,eat:12,s:'やんちゃな猫が夢中になる',like:c=>c.tr==='play'},
+ can:{n:'高級猫缶',m:15,price:160,add:.2,eat:10,s:'警戒心の強い猫も寄ってくる',like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
+ mata:{n:'マタタビ',m:20,add:.3,eat:3,zz:8,s:'20m先まで。うとうとする'},
+ bed:{n:'ふかふかベッド',m:12,add:.15,eat:3,zz:14,s:'のんびり屋がぐっすり眠る',like:c=>c.tr==='lazy'},
+ fish:{n:'極上の魚',m:18,add:.25,eat:11,s:'★5以上の珍しい猫が好き',like:c=>c.k.r>4},
+ gfish:{n:'幻の黄金魚',m:28,add:.45,eat:14,s:'伝説級やご当地の猫が好き',like:c=>c.k.r>7||!!c.k.loc},
+ bell:{n:'幸運の鈴',m:0,bell:90,s:'90秒間、珍しい猫が出やすい'}};
 const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
-const NETS=[{n:'普通のあみ',p:.3,price:0},{n:'銀のあみ',p:.55,price:400,use:20},{n:'金のあみ',p:.7,price:600,use:10}],ROCKET={n:'ロケットランチャー網',p:.9,price:900,use:3};// use は投げられる回数
+const NETS=[ // p 確率 use 投げられる回数 kd 強い相手 st/sz/fs 強さ・大きさ・速さの星
+ {n:'普通のあみ',sn:'普通のあみ',p:.2,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
+ {n:'大型網',sn:'大型網',p:.3,price:300,use:12,kd:'big',st:2,sz:5,fs:1,c:'#5f9a52'},
+ {n:'強化網',sn:'強化網',p:.4,price:700,use:30,kd:'strong',st:5,sz:3,fs:2,c:'#6d7a86'},
+ {n:'透明網',sn:'透明網',p:.5,use:12,kd:'wary',st:2,sz:3,fs:4,c:'#58b4dc'},
+ {n:'重力網',sn:'重力網',p:.6,use:24,kd:'fast',st:4,sz:3,fs:5,c:'#7d4fc4'},
+ {n:'黄金網',sn:'黄金網',p:.65,use:18,kd:'rare',st:3,sz:3,fs:3,c:'#e0a010'},
+ {n:'虹色網',sn:'虹色網',p:.7,use:18,kd:'odd',st:3,sz:4,fs:4,c:'#e0559a',rb:1},
+ {n:'ダイヤモンド網',sn:'ダイヤ網',p:.8,use:30,kd:'all',st:5,sz:4,fs:4,c:'#2fa8d8'},
+ {n:'神秘の網',sn:'神秘の網',p:.95,use:30,kd:'all',st:5,sz:5,fs:5,c:'#18b89a'}],ROCKET={n:'ロケットランチャー網',p:.9,price:900,use:3};// use は投げられる回数
 const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
@@ -367,7 +386,7 @@ WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
 const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
-const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[450,800],[500,900],[600,1050],[700,1200],[850,1500],[950,1700]];
+const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[300,550],[400,750],[600,1050],[700,1200],[850,1500],[950,1700]];
 for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=24}
 const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
@@ -377,7 +396,9 @@ const STMAX=10,STATS=[
  {n:'しのび足',s:'猫に気づかれにくい',v:l=>`${l?'-':''}${l*4}%`},
  {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(6+l*1.2).toFixed(1)}秒`},
  {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
- {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`}];
+ {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`},
+ {n:'育てる力',s:'育てられる物と、畑・いけすの数が増える',v:l=>`${l}`},
+ {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
 const LVMAX=STATS.length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
@@ -592,3 +613,29 @@ for(const l of `長崎県|ツシマヤマネコ
 サンフランシスコ|ボブキャット,ピューマ
 ニューヨーク|ボブキャット,カナダオオヤマネコ,ピューマ
 リオデジャネイロ|オセロット,マーゲイ,ジャガランディ,パンパスネコ,ジャガー`.split('\n')){const[p,k]=l.split('|');PLACES.find(q=>q.n===p).nat=k.split(',').map(n=>CATS.find(c=>c.n===n))}
+
+// ---- 猫の体質。網との相性が決まる
+const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
+const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
+// 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
+const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1:o.kd===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k));
+// ---- 育てる物。t は遊ぶ回数、y は実る数、lv は必要な「育てる力」
+const CROPS={
+ fry:{n:'稚魚',o:'魚',tank:1,t:1,y:3,lv:0,c:'#7fb2cc'},
+ herb:{n:'マタタビのタネ',o:'マタタビの枝',t:1,y:2,lv:1,c:'#6fae4c'},
+ iron:{n:'鉄のタネ',o:'鉄',t:1,y:2,lv:1,c:'#7d8894'},
+ silk:{n:'絹のタネ',o:'絹糸',t:2,y:2,lv:2,c:'#e9dcc4'},
+ heavy:{n:'重力のタネ',o:'重力石',t:2,y:2,lv:4,c:'#7d4fc4'},
+ gold:{n:'金のタネ',o:'金鉱石',t:2,y:2,lv:5,c:'#e0a010'},
+ rain:{n:'虹のタネ',o:'虹の糸',t:3,y:2,lv:6,c:'#e0559a'},
+ gfry:{n:'黄金の稚魚',o:'黄金の魚',tank:1,t:3,y:1,lv:7,c:'#f0b020'},
+ dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:3,y:2,lv:8,c:'#4cc4ec'},
+ star:{n:'星のタネ',o:'星のかけら',t:4,y:2,lv:10,c:'#18b89a'}},CK=Object.keys(CROPS);
+const BEDS=[0,0,2,4,6,8],TANKS=[0,3,6],bedN=l=>BEDS.filter(x=>x<=l).length,tankN=l=>TANKS.filter(x=>x<=l).length;
+// ---- 加工。o は品、net は網の番号、by は元になる網、lv は必要な「加工する力」
+const RECIPES=[
+ {o:'bait',n:3,m:{fry:1},lv:0},{o:'mata',n:2,m:{herb:1},lv:1},{o:'toy',n:2,m:{silk:1},lv:1},{o:'can',n:2,m:{fry:2},lv:2},{o:'bed',n:2,m:{silk:2},lv:3},{o:'fish',n:1,m:{fry:3},lv:4},{o:'gfish',n:1,m:{gfry:1},lv:7},
+ {net:2,m:{iron:2},by:0,lv:2},{net:3,m:{silk:2},by:0,lv:3},{net:4,m:{heavy:2},by:2,lv:5},{net:5,m:{gold:2},by:2,lv:5},{net:6,m:{rain:2},by:3,lv:6},{net:7,m:{dia:2},by:5,lv:8},{net:8,m:{star:2},by:7,lv:10}];
+// ---- 猫が持っている物。体質と珍しさで変わる
+const HOLD={norm:['fry','fry','herb'],big:['iron','iron','fry'],strong:['iron','heavy'],wary:['silk'],fast:['heavy','silk','herb'],rare:['gold','gold','gfry'],odd:['rain','silk','herb']};
+const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':x<.75?'bell':'dia';if(x<.015+.008*k.r)return'bell';if(R()>.32+.04*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};

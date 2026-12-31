@@ -7,7 +7,7 @@ const walk=(m,p,a,l)=>{const x=p.x,y=p.y;slide(m,p,Math.cos(a)*l,Math.sin(a)*l,9
 const clear=(m,x,y,X,Y)=>{const n=Math.ceil(Math.hypot(X-x,Y-y)/14);for(let i=1;i<=n;i++)if(blocked(m,x+(X-x)*i/n,y+(Y-y)*i/n))return false;return true};
 // 主人公が歩いて行ける場所を塗りつぶしで調べる
 const reach=(m,x,y)=>{const N=12,gw=Math.ceil(W/N),gh=Math.ceil(H/N),F=new Uint8Array(gw*gh),q=[(y/N|0)*gw+(x/N|0)];F[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,gw,-gw]){const j=q[h]+d;if(j<0||j>=F.length||F[j])continue;if(blocked(m,(j%gw+.5)*N,((j/gw|0)+.5)*N,9))continue;F[j]=1;q.push(j)}return(X,Y)=>F[(Y/N|0)*gw+(X/N|0)]===1};
-const rollKind=w=>{const S=w.S;if(S.cat2&&ch(.055))return S.cat2;if(S.nat&&ch(.05))return pick(S.nat);let t=0,r=1;for(let i=1;i<11;i++)t+=rareW(S,i);t*=Math.random();while(r<10&&(t-=rareW(S,r))>0)r++;return pick(CATS.filter(c=>c.r===r&&(!c.cond||c.cond[1](w))))};
+const rollKind=w=>{const S=w.S;if(S.cat2&&ch(.055))return S.cat2;if(S.nat&&ch(.05))return pick(S.nat);let t=0,r=1;for(let i=1;i<11;i++)t+=rareW(S,i)*(w.bell>0?1.4**(i-1):1);t*=Math.random();while(r<10&&(t-=rareW(S,r)*(w.bell>0?1.4**(r-1):1))>0)r++;return pick(CATS.filter(c=>c.r===r&&(!c.cond||c.cond[1](w))))};
 let uid=0;
 const rollTrait=()=>{let t=Math.random()*100;for(const k in TRAITS)if((t-=TRAITS[k].w)<0)return k;return'lazy'};
 // 高い所や箱に乗る・降りる。hop は見た目の跳び
@@ -15,18 +15,18 @@ const hop=(c,x,y,h)=>{c.hop={x:c.x,y:c.y,h:c.h,t:.3};c.x=x;c.y=y;c.h=h},climb=(c
 function spawn(w,k,far){if(k.r===10)far=Math.max(far,620);for(let t=0;t<600;t++){const x=rr(40,W-40),y=rr(60,H-30),d=Math.hypot(x-w.p.x,y-w.p.y);if(d<far||(k.gold&&d>800)||w.go&&t<250&&k.r!==10&&!k.loc&&d>1050||!w.ok(x,y)||blocked(w.m,x,y,12)||t<400&&w.cats.some(c=>Math.hypot(c.x-x,c.y-y)<210))continue;
  const c={id:++uid,x,y,k,q:RARE[k.r],mode:'sit',t:rr(1,5),face:rr(-3.1,3.1),lookT:rr(1,4),aware:0,wary:0,f:1,ph:0,pose:pick(['sit','loaf']),h:0,tr:k.gold?'play':k.wild?pick(['lazy','shy','play']):rollTrait(),alert:0,got:false,fool:{}};w.cats.push(c);if(k.r===10)w.ev.push(['rare',c]);return c}}
 function makeWorld(S,hero,season,tod,up=[0,0,0,0,0,0]){
- const m=makeMap(S),H0=HEROES[hero],h={...H0,sp:H0.sp*(1+.04*up[0]),luck:.02*up[1],calm:H0.calm*(1-.04*up[2]),wind:6+1.2*up[3],wide:1+.03*up[4],cool:1+.06*up[5]},p={x:m.home.x,y:m.home.y,ph:0,sp:0,sta:1,out:0},w={S,m,p,h,hero,season,tod,rain:season!==3&&tod!==2&&ch(.13),slow:PACE*(SEASONS[season].slow||1)*(S.sp||S.A.sp),eye:S.eye||1,cats:[],line:[],trail:[],bait:null,traps:[],bag:{bait:0,food:0,mata:0,box:0,cage:0,sensor:0,rocket:0,...h.free},gear:0,aim:null,net:null,st:null,wait:0,left:TIME,ev:[],caught:[],score:0,combo:0,comboT:0,best:0,golds:[ch(.8)?rr(20,110):0,ch(.55)?rr(150,250):0].filter(Boolean)};
+ const m=makeMap(S),H0=HEROES[hero],h={...H0,sp:H0.sp*(1+.04*up[0]),luck:.02*up[1],calm:H0.calm*(1-.04*up[2]),wind:6+1.2*up[3],wide:1+.03*up[4],cool:1+.06*up[5]},p={x:m.home.x,y:m.home.y,ph:0,sp:0,sta:1,out:0},w={S,m,p,h,hero,season,tod,rain:season!==3&&tod!==2&&ch(.13),slow:PACE*(SEASONS[season].slow||1)*(S.sp||S.A.sp),eye:S.eye||1,cats:[],line:[],trail:[],bait:null,traps:[],loot:[],bell:0,bag:{...Object.fromEntries([...Object.keys(LURES),...Object.keys(TRAPS),'rocket'].map(k=>[k,0])),...h.free},gear:0,aim:null,net:null,st:null,wait:0,left:TIME,ev:[],caught:[],score:0,combo:0,comboT:0,best:0,golds:[ch(.8)?rr(20,110):0,ch(.55)?rr(150,250):0].filter(Boolean)};
  w.ok=reach(m,p.x,p.y);for(let i=0;i<(S.cats||NCAT);i++){w.go=i%2;spawn(w,i<4?pick(CATS.filter(c=>c.r===1)):rollKind(w),i<4?150:240)}w.go=1;
  if(S.cat)spawn(w,S.cat,300);
  const free=mix(m.spots.filter(s=>w.ok(s.gx,s.gy)&&!blocked(m,s.gx,s.gy)&&Math.hypot(s.gx-p.x,s.gy-p.y)>150));m.spots=free;w.cats.slice(4).forEach((c,i)=>{if(i<16&&free[i]&&!c.k.wild&&['lazy','box','shy'].includes(c.tr)){climb(c,free[i]);c.hop=null}});return w}
 const near=(m,x,y)=>m.places.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
 function flee(w,c){let best=-1e9,bx=0,by=0;const p=w.p;for(let i=0;i<16;i++){const a=i*Math.PI/8,ux=Math.cos(a),uy=Math.sin(a);let d=0;while(d<90&&!blocked(w.m,c.x+ux*(d+15),c.y+uy*(d+15)))d+=15;
   const s=Math.hypot(c.x+ux*d-p.x,c.y+uy*d-p.y)+(ux*c.dx+uy*c.dy||0)*18-(d<30?80:0);if(s>best){best=s;bx=ux;by=uy}}c.dx=bx;c.dy=by}
-function take(w,c,trap){c.got=true;if(c.k===w.S.cat)w.locAt=w.left-50;if(c.on){c.on.by=0;c.on=null}c.h=0;c.hop=null;w.cats.splice(w.cats.indexOf(c),1);w.caught.push(c.k);w.combo++;w.best=Math.max(w.best,w.combo);c.bonus=Math.round(c.q.pt*(Math.min(.3,.05*(w.combo-1))+(c.nice||0)));w.score+=c.q.pt+c.bonus;w.ev.push([trap===2?'boom':trap?'trapped':'catch',c]);if(!trap){for(const q of w.line)q.held=0;c.held=.8;w.line.push(c);if(w.line.length>7)w.line.shift()}
+function take(w,c,trap){c.got=true;if(c.k===w.S.cat)w.locAt=w.left-50;if(c.on){c.on.by=0;c.on=null}c.h=0;c.hop=null;w.cats.splice(w.cats.indexOf(c),1);w.caught.push(c.k);w.combo++;w.best=Math.max(w.best,w.combo);c.bonus=Math.round(c.q.pt*(Math.min(.3,.05*(w.combo-1))+(c.nice||0)));w.score+=c.q.pt+c.bonus;if(!w.tut){const l=lootOf(c.k);if(l)w.loot.push(l)&&w.ev.push(['loot',c,l])}w.ev.push([trap===2?'boom':trap?'trapped':'catch',c]);if(!trap){for(const q of w.line)q.held=0;c.held=.8;w.line.push(c);if(w.line.length>7)w.line.shift()}
  if(!w.tut)spawn(w,rollKind(w),260)}
 // 道具は向いているほうへ少し投げる
 const ahead=(w,l)=>{const p=w.p,a=p.a||0,ux=Math.sin(a),uy=Math.cos(a);let d=0;while(d<l&&!blocked(w.m,p.x+ux*(d+10),p.y+uy*(d+10)))d+=10;return{x:p.x+ux*d,y:p.y+uy*d+2}};
-const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L){if(w.bait)return false;w.bait={...ahead(w,110),t:L.eat+4,r:L.m*M,kind:t,add:L.add,eat:L.eat,id:'b'+ ++uid}}else w.traps.push({...ahead(w,30),r:Q.r,p:Q.p,kind:t,arm:.7,t:99,trap:1,id:++uid});w.bag[t]--;return true};
+const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L?.bell){w.bell=L.bell;const far=w.cats.filter(c=>c.k.r<5&&!c.k.loc&&!c.k.gold&&!busyCat(c)&&c.mode==='sit'&&Math.hypot(c.x-w.p.x,c.y-w.p.y)>420).slice(0,4);for(const c of far){off(c);c.gone=1;w.cats.splice(w.cats.indexOf(c),1);spawn(w,rollKind(w),300)}}else if(L){if(w.bait)return false;w.bait={...ahead(w,110),t:L.eat+4,r:L.m*M,kind:t,add:L.add,eat:L.eat,zz:L.zz,like:L.like,id:'b'+ ++uid}}else w.traps.push({...ahead(w,30),r:Q.r,p:Q.p,kind:t,arm:.7,t:99,trap:1,id:++uid});w.bag[t]--;return true};
 // 罠が閉まる。確率で逃げられる
 const spring=(w,z,c)=>{z.done=0;if(Math.random()<Math.min(.95,(z.p+w.h.luck)*c.q.hit*1.05)){off(c);c.x=z.x;c.y=z.y;z.cat=c;take(w,c,true)}else{w.combo=0;off(c);c.goal=null;c.wary++;c.aware=1;flee(w,c);c.mode='flee';c.t=c.q.run+.5;c.think=.2;w.ev.push(['slipped',c,z])}};
 // ---- 網。バーの真ん中で止めるほど広くひらく。形はいつも丸。真ん中から離れると、ひらかずに失敗
@@ -41,18 +41,18 @@ const busyCat=c=>c.mode==='net'||c.mode==='held'||c.gone;
 const behind=(w,c)=>Math.abs(wrap(Math.atan2(w.p.x-c.x,w.p.y-c.y)-c.face))>1.75;
 const asleep=c=>c.drow>0||c.mode==='sit'&&c.pose==='sleep';
 const unseen=(w,c)=>behind(w,c)&&c.aware<=.4&&c.mode!=='flee'&&c.mode!=='tired';
-const chance=(w,c,q=1)=>{if(w.tut)return 1;let k=(NETS[w.net?w.net.gear:w.gear].p+w.h.luck)*c.q.hit;if(asleep(c)||c.mode==='eat')k*=1.35;else if(c.mode==='flee')k*=.45;else if(c.mode==='tired')k*=.6;else if(c.aware>.4)k*=.8;else if(behind(w,c))k*=1.3;k*=q;return Math.max(.03,Math.min(.98,k))};
+const chance=(w,c,q=1)=>{if(w.tut)return 1;let k=(NETS[w.net?w.net.gear:w.gear].p+w.h.luck)*c.q.hit*fit(w.net?w.net.gear:w.gear,c.k);if(asleep(c)||c.mode==='eat')k*=1.35;else if(c.mode==='flee')k*=.45;else if(c.mode==='tired')k*=.6;else if(c.aware>.4)k*=.8;else if(behind(w,c))k*=1.3;k*=q;return Math.max(.03,Math.min(.98,k))};
 // 網は花だんやベンチなど低い物を飛び越える。止まるのは建物だけ
 const wallAt=(m,x,y)=>x<14||y<20||x>W-14||y>H-8||m.solids.some(s=>s.w*s.h>6500&&x>s.x-3&&x<s.x+s.w+3&&y>s.y-3&&y<s.y+s.h+3),airy=(m,x,y,X,Y)=>{const n=Math.ceil(Math.hypot(X-x,Y-y)/12);for(let i=1;i<n;i++)if(wallAt(m,x+(X-x)*i/n,y+(Y-y)*i/n))return false;return true};
 // 正面にいる猫をねらう
 const aimAt=w=>{const p=w.p;let b=null,B=1e9;for(const c of w.cats){if(busyCat(c))continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d>w.h.net+48)continue;const a=Math.abs(wrap(Math.atan2(c.x-p.x,c.y-p.y)-(p.a||0)));if(a>(w.st?.75:1.3)&&d>26)continue;const s=d+a*60-(c===w.aim?20:0);if(s<B&&(d<34||airy(w.m,p.x,p.y,c.x,c.y))){B=s;b=c}}w.aim=b};
 // 網が落ちる場所と形。向きは猫のほうへ少しだけ寄る
-const plan=(w,v)=>{const p=w.p,s=openAt(v,w.h.gold),c=w.aim,far=w.h.net;let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z:s.z,q:s.q,l:(s.r||10)*w.h.wide,w:(s.r||10)*w.h.wide}};
+const plan=(w,v)=>{const p=w.p,s=openAt(v,w.h.gold),c=w.aim,far=w.h.net;let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z:s.z,q:s.q,l:(s.r||10)*w.h.wide*(.94+.06*NETS[w.gear].sz),w:(s.r||10)*w.h.wide*(.94+.06*NETS[w.gear].sz)}};
 const under=(n,c)=>{if(n.z==='fail')return false;const dx=c.x-n.x,dy=c.y-n.y,f=dx*Math.sin(n.a)+dy*Math.cos(n.a),s=dx*Math.cos(n.a)-dy*Math.sin(n.a);return(f/(n.l+7))**2+(s/(n.w+7))**2<1};
 const stance=w=>{if(w.net||w.wait>0||w.st)return false;w.st={t:0};return true};
-function cast(w){if(!w.st||w.net)return false;const p=w.p,n=plan(w,barAt(w));w.st=null;w.net={...n,x0:p.x,y0:p.y,t:0,T:.28,gear:w.gear,cs:[],back:new Set(w.cats.filter(c=>unseen(w,c)))};p.a=n.a;
+function cast(w){if(!w.st||w.net)return false;const p=w.p,n=plan(w,barAt(w));w.st=null;w.net={...n,x0:p.x,y0:p.y,t:0,T:.28/(.9+.1*NETS[w.gear].fs),gear:w.gear,cs:[],back:new Set(w.cats.filter(c=>unseen(w,c)))};p.a=n.a;
  // 気づいている猫は、飛んでくる網をよけることがある
- for(const c of w.cats)if(!busyCat(c)&&under(n,c)){if((c.sees||c.aware>.4)&&!asleep(c)&&c.mode!=='flee'&&Math.random()<.08+.045*Math.min(10,c.k.r)){off(c);flee(w,c);let l=0;while(l<60&&!blocked(w.m,c.x+c.dx*(l+12),c.y+c.dy*(l+12)))l+=12;hop(c,c.x+c.dx*l,c.y+c.dy*l,0);c.mode='flee';c.aware=1;c.goal=null;c.t=c.q.run;c.think=.3;w.ev.push(['dodge',c])}else if(c.mode!=='flee')c.hold=.35}
+ for(const c of w.cats)if(!busyCat(c)&&under(n,c)){if((c.sees||c.aware>.4)&&!asleep(c)&&c.mode!=='flee'&&Math.random()<(.08+.045*Math.min(10,c.k.r))*(1.15-.15*NETS[w.gear].fs)){off(c);flee(w,c);let l=0;while(l<60&&!blocked(w.m,c.x+c.dx*(l+12),c.y+c.dy*(l+12)))l+=12;hop(c,c.x+c.dx*l,c.y+c.dy*l,0);c.mode='flee';c.aware=1;c.goal=null;c.t=c.q.run;c.think=.3;w.ev.push(['dodge',c])}else if(c.mode!=='flee')c.hold=.35}
  w.ev.push(['cast',n]);return true}
 const SHAKE=.42,FOV=.92;
 function netStep(w,dt){const n=w.net;if(!n)return;n.t+=dt;if(n.t<n.T)return;
@@ -103,13 +103,13 @@ function step(w,dt,inp){
    if(c.aware>=1){off(c);c.goal=null;c.mode='flee';c.sus=0;c.t=Q.run*Tr.run;c.alert=.6;c.think=0;c.dx=(c.x-p.x)/(d||1);c.dy=(c.y-p.y)/(d||1);w.ev.push(['alert',c])}}
   // センサー網は、近くを通っただけで作動する
   if(!busyCat(c)){let hit=0;for(const z of w.traps)if(z.kind==='sensor'&&z.done==null&&z.arm<=0&&Math.hypot(c.x-z.x,c.y-z.y)<46&&c.saw!==z.id){c.saw=z.id;spring(w,z,c);hit=1;break}if(hit)continue}
-  if(!(c.drow>0)&&!c.sus&&(c.mode==='sit'||c.mode==='walk'||c.mode==='play'))for(const z of w.bait?[w.bait,...w.traps]:w.traps){if(z.done!=null||Math.hypot(c.x-z.x,c.y-z.y)>z.r*(c.tr==='food'?1.5:1))continue;const id=z.id;c.fool[id]??=Math.random()<(Q.lure+(Tr.lure||0)+(z.add||0))*(z.trap&&c.k.r>4?.6:1);if(c.fool[id]){off(c);c.goal=null;c.mode='lure';c.to=z;c.think=0;break}}
+  if(!(c.drow>0)&&!c.sus&&(c.mode==='sit'||c.mode==='walk'||c.mode==='play'))for(const z of w.bait?[w.bait,...w.traps]:w.traps){if(z.done!=null||Math.hypot(c.x-z.x,c.y-z.y)>z.r*(c.tr==='food'||z.like?.(c)?1.5:1))continue;const id=z.id;c.fool[id]??=Math.random()<(Q.lure+(Tr.lure||0)+(z.add||0)+(z.like?.(c)?.45:0))*(z.trap&&c.k.r>4?.6:1);if(c.fool[id]){off(c);c.goal=null;c.mode='lure';c.to=z;c.think=0;break}}
   // あまえんぼうは、立ち止まるか忍び足で近づくと寄ってくる
   if(c.tr==='love'&&!(c.drow>0)&&!c.sus&&sp&&sp<100&&d<210&&(c.mode==='sit'||c.mode==='walk')&&(c.on||clear(m,c.x,c.y,p.x,p.y))){off(c);c.goal=null;c.mode='come';c.t=5}
   let v=0;
   if(c.mode==='flee'){v=Q.v;c.think-=dt;if(c.think<=0){flee(w,c);c.think=.14}if(c.t<=0){if(d<150){c.mode='tired';c.t=Q.rest}else{c.mode='sit';c.pose='sit';c.t=3;c.aware=.3}}}
   else if(c.mode==='tired'){v=60;c.think-=dt;if(c.think<=0){flee(w,c);c.think=.3}if(c.t<=0){c.mode=d<Q.see?'flee':'sit';c.pose='sit';c.t=Q.run}}
-  else if(c.mode==='lure'){const z=c.to;if(!z||z.done!=null||(z.trap?!w.traps.includes(z):w.bait!==z)){c.mode='sit';c.t=1}else{const bx=z.x-c.x,by=z.y-c.y,bd=Math.hypot(bx,by)||1;if(bd<(z.trap?9:20)){if(z.trap){if(z.arm<=0){spring(w,z,c);continue}}else{if(z.kind==='mata'){off(c);c.mode='sit';c.pose='sleep';c.drow=8;c.t=8;c.aware=0;c.sus=0;w.ev.push(['drowsy',c]);continue}c.mode='eat';c.look=Math.atan2(z.x-c.x,z.y-c.y);c.t=z.eat||6}}else{c.think-=dt;if(c.think<=0){if(!clear(m,c.x,c.y,z.x,z.y)){const a=Math.atan2(by,bx);let ok=0;for(const o of[.5,-.5,1,-1,1.6,-1.6,2.2,-2.2])if(clear(m,c.x,c.y,c.x+Math.cos(a+o)*45,c.y+Math.sin(a+o)*45)){c.dx=Math.cos(a+o);c.dy=Math.sin(a+o);ok=1;break}if(!ok)c.dx=c.dy=0;c.think=.5}else{c.dx=bx/bd;c.dy=by/bd;c.think=.1}}v=135}}}
+  else if(c.mode==='lure'){const z=c.to;if(!z||z.done!=null||(z.trap?!w.traps.includes(z):w.bait!==z)){c.mode='sit';c.t=1}else{const bx=z.x-c.x,by=z.y-c.y,bd=Math.hypot(bx,by)||1;if(bd<(z.trap?9:20)){if(z.trap){if(z.arm<=0){spring(w,z,c);continue}}else{if(z.zz){off(c);c.mode='sit';c.pose='sleep';c.drow=z.zz;c.t=z.zz;c.aware=0;c.sus=0;w.ev.push(['drowsy',c]);continue}c.mode='eat';c.look=Math.atan2(z.x-c.x,z.y-c.y);c.t=z.eat||6}}else{c.think-=dt;if(c.think<=0){if(!clear(m,c.x,c.y,z.x,z.y)){const a=Math.atan2(by,bx);let ok=0;for(const o of[.5,-.5,1,-1,1.6,-1.6,2.2,-2.2])if(clear(m,c.x,c.y,c.x+Math.cos(a+o)*45,c.y+Math.sin(a+o)*45)){c.dx=Math.cos(a+o);c.dy=Math.sin(a+o);ok=1;break}if(!ok)c.dx=c.dy=0;c.think=.5}else{c.dx=bx/bd;c.dy=by/bd;c.think=.1}}v=135}}}
   else if(c.mode==='eat'){if(c.t<=0||!w.bait){c.mode='sit';c.t=1}}
   else if(c.mode==='come'){v=74;c.dx=(p.x-c.x)/d;c.dy=(p.y-c.y)/d;if(c.t<=0){c.mode='sit';c.pose='sit';c.t=2}}
   else if(c.mode==='play'){v=128;c.spin=(c.spin||1);const a=Math.atan2(c.dy,c.dx)+c.spin*3.1*dt;c.dx=Math.cos(a);c.dy=Math.sin(a);if(c.t<=0){c.mode='sit';c.pose='sit';c.t=rr(1,2.5)}}
@@ -124,4 +124,4 @@ function step(w,dt,inp){
  }
  for(const q of m.people){q.wait-=dt;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<52&&q.wait<=0&&w.cats.length){q.wait=14;const c=w.cats.reduce((a,b)=>b.k.r>a.k.r||b.k.r===a.k.r&&Math.hypot(b.x-q.x,b.y-q.y)<Math.hypot(a.x-q.x,a.y-q.y)?b:a),D=Math.hypot(c.x-q.x,c.y-q.y);w.ev.push(['talk',`「${c.k.gold||c.k.wild?'':TRAITS[c.tr].n}${c.k.n}を${D<260?'すぐそこ':near(m,c.x,c.y).k}で見たよ」`,c])}}
  if(w.hunt)track(w);
- if(!w.tut&&!w.rk)w.left-=dt}
+ if(!w.tut&&!w.rk){w.left-=dt;if(w.bell>0)w.bell-=dt}}
