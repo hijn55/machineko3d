@@ -18,13 +18,11 @@ function makeWorld(S,hero,season,tod){
  const m=makeMap(S),h=HEROES[hero],p={x:m.home.x,y:m.home.y,ph:0,sp:0},w={S,m,p,h,hero,season,tod,rain:season!==3&&tod!==2&&ch(.13),slow:(SEASONS[season].slow||1)*(S.sp||S.A.sp),eye:S.eye||1,cats:[],line:[],trail:[],bait:null,traps:[],bag:{bait:0,food:0,mata:0,box:0,cage:0,sensor:0,...h.free},gear:0,aim:null,net:null,st:null,wait:0,left:TIME,ev:[],caught:[],score:0,combo:0,comboT:0,best:0,golds:[ch(.8)?rr(15,70):0,ch(.55)?rr(95,150):0].filter(Boolean)};
  w.ok=reach(m,p.x,p.y);for(let i=0;i<(S.cats||NCAT);i++){w.go=i%2;spawn(w,i<4?pick(CATS.filter(c=>c.r===1)):rollKind(w),i<4?150:240)}w.go=1;
  if(S.cat)spawn(w,S.cat,300);
- // 依頼の猫。必ず街のどこかにいる
- {const l=CATS.filter(c=>c.r>1&&c.r<7&&!c.loc&&!c.cond&&!c.wild),k=pick(l),c=spawn(w,k,420);if(c){c.req=1;w.req={k,c,who:pick(CLIENT),why:pick(REASON),pay:100+c.q.pt*4,done:false}}}
  const free=mix(m.spots.filter(s=>w.ok(s.gx,s.gy)&&!blocked(m,s.gx,s.gy)&&Math.hypot(s.gx-p.x,s.gy-p.y)>150));m.spots=free;w.cats.slice(4).forEach((c,i)=>{if(i<16&&free[i]&&!c.k.wild&&['lazy','box','shy'].includes(c.tr)){climb(c,free[i]);c.hop=null}});return w}
 const near=(m,x,y)=>m.places.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
 function flee(w,c){let best=-1e9,bx=0,by=0;const p=w.p;for(let i=0;i<16;i++){const a=i*Math.PI/8,ux=Math.cos(a),uy=Math.sin(a);let d=0;while(d<90&&!blocked(w.m,c.x+ux*(d+15),c.y+uy*(d+15)))d+=15;
   const s=Math.hypot(c.x+ux*d-p.x,c.y+uy*d-p.y)+(ux*c.dx+uy*c.dy||0)*18-(d<30?80:0);if(s>best){best=s;bx=ux;by=uy}}c.dx=bx;c.dy=by}
-function take(w,c,trap){c.got=true;if(c.k.loc)w.locAt=w.left-50;if(c.on){c.on.by=0;c.on=null}c.h=0;c.hop=null;w.cats.splice(w.cats.indexOf(c),1);w.caught.push(c.k);w.combo++;w.best=Math.max(w.best,w.combo);c.bonus=Math.round(c.q.pt*(Math.min(.3,.05*(w.combo-1))+(c.nice||0)));w.score+=c.q.pt+c.bonus;if(c.req&&!w.req.done){w.req.done=true;w.ev.push(['req',c])}w.ev.push([trap?'trapped':'catch',c]);if(!trap){for(const q of w.line)q.held=0;c.held=.8;w.line.push(c);if(w.line.length>7)w.line.shift()}
+function take(w,c,trap){c.got=true;if(c.k.loc)w.locAt=w.left-50;if(c.on){c.on.by=0;c.on=null}c.h=0;c.hop=null;w.cats.splice(w.cats.indexOf(c),1);w.caught.push(c.k);w.combo++;w.best=Math.max(w.best,w.combo);c.bonus=Math.round(c.q.pt*(Math.min(.3,.05*(w.combo-1))+(c.nice||0)));w.score+=c.q.pt+c.bonus;w.ev.push([trap?'trapped':'catch',c]);if(!trap){for(const q of w.line)q.held=0;c.held=.8;w.line.push(c);if(w.line.length>7)w.line.shift()}
  spawn(w,rollKind(w),260)}
 // 道具は向いているほうへ少し投げる
 const ahead=(w,l)=>{const p=w.p,a=p.a||0,ux=Math.sin(a),uy=Math.cos(a);let d=0;while(d<l&&!blocked(w.m,p.x+ux*(d+10),p.y+uy*(d+10)))d+=10;return{x:p.x+ux*d,y:p.y+uy*d+2}};
@@ -85,7 +83,7 @@ function step(w,dt,inp){
  for(const c of[...w.cats]){const Q=c.q,Tr=TRAITS[c.tr];
   c.t-=dt;c.alert-=dt;if(w.hunt?.c===c&&c.mode==='sit')c.t=Math.max(c.t,1);const d=Math.hypot(c.x-p.x,c.y-p.y);
   if(c.mode==='net')continue;if(c.hold>0){c.hold-=dt;continue}
-  if(c.gone&&(d>430||c.t<5&&d>240||c.t<.5)){c.got=true;if(w.aim===c)w.aim=null;w.cats.splice(w.cats.indexOf(c),1);if(c.k.loc)w.locAt=w.left-25;w.ev.push(['gone',c]);if(c.req&&!w.req.done){const n=spawn(w,c.k,300);if(n){n.req=1;w.req.c=n}}else spawn(w,rollKind(w),280);continue}
+  if(c.gone&&(d>430||c.t<5&&d>240||c.t<.5)){c.got=true;if(w.aim===c)w.aim=null;w.cats.splice(w.cats.indexOf(c),1);if(c.k.loc)w.locAt=w.left-25;w.ev.push(['gone',c]);spawn(w,rollKind(w),280);continue}
   // 気づきゲージ。前にいると見つかり、走ると足音でばれる。後ろからのしのび足なら気づかれない
   if(c.drow>0){c.drow-=dt;c.aware=0;c.t=Math.max(c.t,.2)}
   else if(c.mode!=='flee'&&c.mode!=='tired'&&!c.gone){const E=w.h.calm*w.eye*Tr.see,run=sp>100,zz=asleep(c),eat=c.mode==='eat',R=Q.see*E*(run?1.35:sp?.8:.65)*(eat?.45:1),HR=run?Q.see*E*(zz?.4:eat?.35:.7):0,da=wrap(Math.atan2(p.x-c.x,p.y-c.y)-c.face),see=!zz&&Math.abs(da)<FOV&&d<R&&(d<30||clear(m,c.x,c.y,p.x,p.y));c.seeR=zz?0:R;c.sees=see;
@@ -114,6 +112,6 @@ function step(w,dt,inp){
   if(v){c.face=Math.atan2(c.dx,c.dy);c.look=null}else if(!asleep(c)){if(c.mode==='sit'&&!c.sus&&(c.lookT-=dt)<=0){c.lookT=rr(3.4,7);c.look=c.face+pick([-1,1])*rr(.5,1.3)}if(c.look!=null)c.face+=Math.max(-3.4*dt,Math.min(3.4*dt,wrap(c.look-c.face)))}
   if(v){v*=w.slow;const h=slide(m,c,c.dx*v*dt,c.dy*v*dt,9);if(h&&c.mode==='play')c.spin*=-1;if(h===2&&c.mode==='walk'){c.goal=null;c.mode='sit';c.t=.5}if(h)c.think=Math.min(c.think||0,.04);c.ph+=v*dt*.13}
  }
- for(const q of m.people){q.wait-=dt;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<52&&q.wait<=0&&w.cats.length){q.wait=14;const c=w.req&&!w.req.done&&!w.req.c.got&&ch(.6)?w.req.c:w.cats.reduce((a,b)=>b.k.r>a.k.r||b.k.r===a.k.r&&Math.hypot(b.x-q.x,b.y-q.y)<Math.hypot(a.x-q.x,a.y-q.y)?b:a),D=Math.hypot(c.x-q.x,c.y-q.y);w.ev.push(['talk',`「${c.k.gold||c.k.wild?'':TRAITS[c.tr].n}${c.k.n}を${D<260?'すぐそこ':near(m,c.x,c.y).k}で見たよ」`,c])}}
+ for(const q of m.people){q.wait-=dt;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<52&&q.wait<=0&&w.cats.length){q.wait=14;const c=w.cats.reduce((a,b)=>b.k.r>a.k.r||b.k.r===a.k.r&&Math.hypot(b.x-q.x,b.y-q.y)<Math.hypot(a.x-q.x,a.y-q.y)?b:a),D=Math.hypot(c.x-q.x,c.y-q.y);w.ev.push(['talk',`「${c.k.gold||c.k.wild?'':TRAITS[c.tr].n}${c.k.n}を${D<260?'すぐそこ':near(m,c.x,c.y).k}で見たよ」`,c])}}
  if(w.hunt)track(w);
  w.left-=dt}

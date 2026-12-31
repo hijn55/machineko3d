@@ -2,6 +2,8 @@
 let amb=[1,1,1],G;
 const rgb=h=>{if(h.length<5)h='#'+[...h.slice(1)].map(c=>c+c).join('');const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const col=(h,k=1)=>'rgb('+rgb(h).map((v,i)=>Math.min(255,Math.round(v*(1-k+k*amb[i]))))+')';
+// 葉の色。明るい所は黄色に、暗い所は青に寄せる
+const tint=(h,u)=>{const c=rgb(h),k=c[1]>c[0]&&c[1]>c[2]?[.55+.5*u,.7+.36*u,.98-.12*u]:[.8+.26*u,.74+.32*u,.84+.22*u];return'#'+c.map((v,i)=>Math.max(0,Math.min(255,Math.round(v*k[i]/8)*8)).toString(16).padStart(2,'0')).join('')};
 const mixc=(h,f)=>'#'+rgb(h).map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join('');
 // 図形ヘルパー (色は時間帯で染まる)
 const R=(x,y,w,h,c,r=0)=>{G.fillStyle=col(c);G.beginPath();r?G.roundRect(x,y,w,h,r):G.rect(x,y,w,h);G.fill()};

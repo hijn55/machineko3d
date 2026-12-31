@@ -153,12 +153,9 @@ CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r
 // ---- お店の品。右にいくほど高くて良い。範囲は 1m=20
 const M=20,LURES={bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる'},food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'15m先まで。長く食べる'},mata:{n:'マタタビ',m:20,price:130,add:.3,eat:3,s:'20m先まで。うとうとする'}};
 const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
-const NETS=[{n:'普通のあみ',p:.4,price:0},{n:'銀のあみ',p:.65,price:2000},{n:'金のあみ',p:.8,price:6000}];
-// 捕獲の依頼
-const CLIENT=['商店街の会長','小学校の先生','近所のおばあさん','八百屋さん','町内会長','動物病院の先生','カフェの店長','アパートの大家さん','図書館の人','交番のおまわりさん'];
-const REASON=['飼い主が、ずっと帰りを待っています。','けがをしているようなので、手当てをしたいです。','迷子のようです。保護してください。','魚をとられて困っています。','車の多い所にいて心配です。','里親さんが決まりました。','子どもたちが心配しています。','雨の前に、保護してあげたいです。'];
+const NETS=[{n:'普通のあみ',p:.4,price:0},{n:'銀のあみ',p:.65,price:1600},{n:'金のあみ',p:.8,price:4800}];
 const HEROES=[
- {id:'det',n:'伝説の猫探偵',s:'地図に猫が映る。依頼の猫もわかる',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
+ {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
  {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ用意。気づかれにくい',sp:176,net:72,free:{bait:5,box:1},calm:.74},
  {id:'bear',n:'熊',s:'あみが遠くまで届く。罠も毎回3つ用意',sp:178,net:96,free:{bait:2,box:3},calm:1.12}];
@@ -171,10 +168,10 @@ const AREAS={
  worldx:{lv:5,n:'世界・達人',d:'いちばん速い猫たち',sp:1.28}};
 const SEASONS=[{n:'春'},{n:'夏'},{n:'秋'},{n:'冬',slow:.66}];
 const TODS=[
- {n:'朝',top:'#3f86c8',low:'#f6dcb4',sun:'#ffe0b0',si:1.6,hs:'#cfe3f7',hg:'#9a8a74',hi:.52,dir:[-300,300,250],ex:1.0},
- {n:'昼',top:'#1f6fc4',low:'#a6d4f2',sun:'#fff1da',si:1.75,hs:'#cfe4fb',hg:'#9a8f78',hi:.55,dir:[-210,480,230],ex:1.0},
- {n:'夕方',top:'#40548f',low:'#eeb892',sun:'#ffb888',si:1.6,hs:'#e8c0b8',hg:'#7a606a',hi:.5,dir:[-440,190,170],ex:1.02},
- {n:'夜',top:'#070b24',low:'#28315f',sun:'#9db4ff',si:.42,hs:'#5b6cb8',hg:'#201d38',hi:.42,dir:[240,420,-180],ex:1.15,night:1}];
+ {n:'朝',top:'#4a98e6',low:'#f8d8b0',sun:'#ffe0b0',si:1.6,hs:'#c0ccff',hg:'#c0a68c',hi:.8,dir:[-300,300,250],ex:1.0},
+ {n:'昼',top:'#2584ea',low:'#9ed6fb',sun:'#fff0d0',si:1.75,hs:'#b8c8ff',hg:'#c0b094',hi:.85,dir:[-210,480,230],ex:1.0},
+ {n:'夕方',top:'#40548f',low:'#eeb892',sun:'#ffb888',si:1.6,hs:'#d8b8e0',hg:'#a07880',hi:.72,dir:[-440,190,170],ex:1.02},
+ {n:'夜',top:'#0c1440',low:'#34458c',sun:'#a8bcff',si:.5,hs:'#6c80d8',hg:'#2c2850',hi:.55,dir:[240,420,-180],ex:1.15,night:1}];
 // 名前|名所の形|名所|店の看板|遠景|様式
 const ST=(t,g)=>t.trim().split('\n').map(l=>{const[n,lm,ln,shops,bg,style]=l.split('|');return{n,lm:lm.split(':')[0],lc:lm.split(':')[1],ln,shops:shops.split(','),bg:bg||'hill',style:style||'jp',g}});
 const PLACES=[
