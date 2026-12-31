@@ -386,7 +386,7 @@ WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
 const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
-const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[300,550],[400,750],[600,1050],[700,1200],[850,1500],[950,1700]];
+const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[100,200],[130,260],[180,350],[230,450],[300,580],[360,700]];
 for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=24}
 const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ

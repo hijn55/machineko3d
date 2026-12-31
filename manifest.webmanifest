@@ -2,7 +2,7 @@
  "id": "./",
  "name": "まちねこ追いかけっこ3D",
  "short_name": "まちねこ3D",
- "description": "5分で街の猫をつかまえる3Dゲーム",
+ "description": "3分で街の猫をつかまえる3Dゲーム",
  "lang": "ja",
  "start_url": "./",
  "scope": "./",

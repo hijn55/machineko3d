@@ -1,5 +1,5 @@
 // ゲームの中身 (描画なし)。step(w,dt,input) を呼ぶと進む
-const TIME=300,NCAT=24,PACE=.74;// PACE は歩く人と猫の速さ
+const TIME=180,NCAT=24,PACE=.74;// PACE は歩く人と猫の速さ
 const blocked=(m,x,y,r=9)=>{if(x<14||y<20||x>W-14||y>H-8)return true;for(const s of m.solids)if(x+r>s.x&&x-r<s.x+s.w&&y+3>s.y&&y-r<s.y+s.h)return true;return false};
 const slide=(m,o,dx,dy,r)=>{let hit=0;if(!blocked(m,o.x+dx,o.y,r))o.x+=dx;else hit++;if(!blocked(m,o.x,o.y+dy,r))o.y+=dy;else hit++;return hit};
 // 角や細い物に引っかかったら、まわりこむ
@@ -15,7 +15,7 @@ const hop=(c,x,y,h)=>{c.hop={x:c.x,y:c.y,h:c.h,t:.3};c.x=x;c.y=y;c.h=h},climb=(c
 function spawn(w,k,far){if(k.r===10)far=Math.max(far,620);for(let t=0;t<600;t++){const x=rr(40,W-40),y=rr(60,H-30),d=Math.hypot(x-w.p.x,y-w.p.y);if(d<far||(k.gold&&d>800)||w.go&&t<250&&k.r!==10&&!k.loc&&d>1050||!w.ok(x,y)||blocked(w.m,x,y,12)||t<400&&w.cats.some(c=>Math.hypot(c.x-x,c.y-y)<210))continue;
  const c={id:++uid,x,y,k,q:RARE[k.r],mode:'sit',t:rr(1,5),face:rr(-3.1,3.1),lookT:rr(1,4),aware:0,wary:0,f:1,ph:0,pose:pick(['sit','loaf']),h:0,tr:k.gold?'play':k.wild?pick(['lazy','shy','play']):rollTrait(),alert:0,got:false,fool:{}};w.cats.push(c);if(k.r===10)w.ev.push(['rare',c]);return c}}
 function makeWorld(S,hero,season,tod,up=[0,0,0,0,0,0]){
- const m=makeMap(S),H0=HEROES[hero],h={...H0,sp:H0.sp*(1+.04*up[0]),luck:.02*up[1],calm:H0.calm*(1-.04*up[2]),wind:6+1.2*up[3],wide:1+.03*up[4],cool:1+.06*up[5]},p={x:m.home.x,y:m.home.y,ph:0,sp:0,sta:1,out:0},w={S,m,p,h,hero,season,tod,rain:season!==3&&tod!==2&&ch(.13),slow:PACE*(SEASONS[season].slow||1)*(S.sp||S.A.sp),eye:S.eye||1,cats:[],line:[],trail:[],bait:null,traps:[],loot:[],bell:0,bag:{...Object.fromEntries([...Object.keys(LURES),...Object.keys(TRAPS),'rocket'].map(k=>[k,0])),...h.free},gear:0,aim:null,net:null,st:null,wait:0,left:TIME,ev:[],caught:[],score:0,combo:0,comboT:0,best:0,golds:[ch(.8)?rr(20,110):0,ch(.55)?rr(150,250):0].filter(Boolean)};
+ const m=makeMap(S),H0=HEROES[hero],h={...H0,sp:H0.sp*(1+.04*up[0]),luck:.02*up[1],calm:H0.calm*(1-.04*up[2]),wind:6+1.2*up[3],wide:1+.03*up[4],cool:1+.06*up[5]},p={x:m.home.x,y:m.home.y,ph:0,sp:0,sta:1,out:0},w={S,m,p,h,hero,season,tod,rain:season!==3&&tod!==2&&ch(.13),slow:PACE*(SEASONS[season].slow||1)*(S.sp||S.A.sp),eye:S.eye||1,cats:[],line:[],trail:[],bait:null,traps:[],loot:[],bell:0,bag:{...Object.fromEntries([...Object.keys(LURES),...Object.keys(TRAPS),'rocket'].map(k=>[k,0])),...h.free},gear:0,aim:null,net:null,st:null,wait:0,left:TIME,ev:[],caught:[],score:0,combo:0,comboT:0,best:0,golds:[ch(.8)?rr(15,70):0,ch(.55)?rr(90,150):0].filter(Boolean)};
  w.ok=reach(m,p.x,p.y);for(let i=0;i<(S.cats||NCAT);i++){w.go=i%2;spawn(w,i<4?pick(CATS.filter(c=>c.r===1)):rollKind(w),i<4?150:240)}w.go=1;
  if(S.cat)spawn(w,S.cat,300);
  const free=mix(m.spots.filter(s=>w.ok(s.gx,s.gy)&&!blocked(m,s.gx,s.gy)&&Math.hypot(s.gx-p.x,s.gy-p.y)>150));m.spots=free;w.cats.slice(4).forEach((c,i)=>{if(i<16&&free[i]&&!c.k.wild&&['lazy','box','shy'].includes(c.tr)){climb(c,free[i]);c.hop=null}});return w}
