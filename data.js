@@ -151,10 +151,10 @@ const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
 const HEROES=[
- {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:62,baits:4,mata:2,golds:2,traps:2,calm:1,radar:760},
- {id:'boy',n:'男の子',s:'足が速い。金の網を4つ持つ',sp:210,net:62,baits:4,mata:2,golds:4,traps:2,calm:1},
- {id:'fish',n:'魚屋のおじさん',s:'煮干し8個。猫に気づかれにくい',sp:176,net:62,baits:8,mata:2,golds:2,traps:2,calm:.74},
- {id:'bear',n:'熊',s:'網が遠くまで届く。足音は大きい',sp:178,net:84,baits:4,mata:3,golds:2,traps:3,calm:1.12}];
+ {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,baits:4,mata:2,golds:2,traps:2,calm:1,radar:760},
+ {id:'boy',n:'男の子',s:'足が速い。金の網を4つ持つ',sp:210,net:72,baits:4,mata:2,golds:4,traps:2,calm:1},
+ {id:'fish',n:'魚屋のおじさん',s:'煮干し8個。猫に気づかれにくい',sp:176,net:72,baits:8,mata:2,golds:2,traps:2,calm:.74},
+ {id:'bear',n:'熊',s:'網が遠くまで届く。足音は大きい',sp:178,net:96,baits:4,mata:3,golds:2,traps:3,calm:1.12}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
  city:{lv:1,n:'都会',d:'猫はゆっくり。建物が多く、見失いやすい',sp:.8},
