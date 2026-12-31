@@ -1,7 +1,7 @@
 // 自宅の庭。つかまえた猫が暮らす。描画は view3d.js をそのまま使う
 const YX=1550,YY=1250,YW=900,YH=620;
 // [種類の数, 名前]
-const GROW=[[5,'木のベンチ'],[10,'キャットタワー'],[20,'池'],[35,'岩山'],[50,'こたつ'],[80,'噴水'],[120,'大きなタワー'],[180,'花だんと灯り'],[220,'金の猫の像']];
+const GROW=[[5,'木のベンチ'],[10,'キャットタワー'],[20,'池'],[35,'岩山'],[50,'こたつ'],[80,'噴水'],[120,'大きなタワー'],[180,'花だんと灯り'],[220,'金の猫の像'],[300,'お祭りの屋台'],[400,'金の猫の門']];
 const HEART=[0,3,8,16,28,45],heartLv=n=>{let l=0;while(l<5&&n>=HEART[l+1])l++;return l};
 const TKEY=Object.keys(TRAITS),homeTrait=k=>k.wild?['lazy','shy','play'][k.i%3]:TKEY[(k.i*7+3)%TKEY.length];
 function homeMap(n){
@@ -23,6 +23,8 @@ function homeMap(n){
  if(has(5))put('fountain',YX+130,B-90,{},[108,56]);
  if(has(7)){for(const x of[YX-190,YX+190]){put('plant',x,T+178,{},[74,18]);put('lamp',x+52,T+176,{},[10,10])}for(const x of[YX-85,YX+85])put('lamp',x,B-34,{},[10,10])}
  if(has(8)){put('goldcat',YX+20,B-150,{},[40,26])}
+ if(has(9))put('stall',R-110,YY-10,{},[80,40]);
+ if(has(10))for(const x of[YX-58,YX+58])put('goldcat',x,B-64,{},[40,26]);
  // 塀の外の家
  for(const[x,y,t,v]of[[L-150,T+60,'house',1],[L-170,YY+90,'house',2],[R+160,T+80,'house',0],[R+170,YY+130,'house',4],[YX-300,T-110,'house',2],[YX+10,T-130,'house',1],[YX+290,T-105,'house',4]])objs.push({t,b:1,x,y,w:124,d:84,h:64,c:v,v});
  return{objs,solids,spots,people:[],cars:[],places:[],blocks:[],flat:2}}

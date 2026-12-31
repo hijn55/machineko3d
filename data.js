@@ -350,14 +350,245 @@ for(const l of `ボブキャット|7|spot|b98f64|4a3222|f2e6d2|b8a03a|BXRQ||1.12
 トラ|10|bigtiger|e8842c|1a1210|ffffff|c8a83a|R||1.8|
 ライオン|10|solid|d8a45c|a06c34|f8e8cc|c08a2a|R|lion|1.8|`.split('\n')){const[n,r,pat,b,d,w,e,o,acc,z]=l.split('|');CATS.push({i:CATS.length,n,r:+r,pat,b:'#'+b,d:'#'+d,w:'#'+w,e:'#'+e,o,acc:acc||undefined,c1:'#7a4522',c2:'#94582c',z:+z,wild:true})}
 // ---- 日本一周。都会→地方の街→田舎の順に3周。あとの県ほど難しい
-const TRIP=['city','town','rural'].flatMap(a=>PLACES.map((p,i)=>p.area===a?i:-1).filter(i=>i>=0));
-TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*10/TRIP.length)});
-// 日本を一周したら世界へ。東アジアから西まわりで日本に帰ってくる
-const WORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n));
+// 前の版の順番。前の版で行けた場所を、そのまま行けるようにするために残す
+const OLDTRIP=['city','town','rural'].flatMap(a=>PLACES.map((p,i)=>p.area===a?i:-1).filter(i=>i>=0));
+// 東京から始まる。切符は1度買えば、その場所へずっと行ける。遠いほど高く、むずかしく、珍しい猫が多い
+const FARE={東京都:0};for(const l of `埼玉県 120 千葉県 150 神奈川県 180 茨城県 220 群馬県 260 栃木県 280
+山梨県 300 静岡県 340 長野県 380 福島県 400 新潟県 420 宮城県 450 愛知県 460 岐阜県 480 山形県 500
+富山県 520 石川県 540 福井県 560 三重県 560 滋賀県 580 京都府 600 大阪府 620 奈良県 640 岩手県 640 兵庫県 660 和歌山県 680 秋田県 700 青森県 740
+岡山県 740 鳥取県 780 香川県 780 徳島県 800 島根県 820 広島県 820 愛媛県 850 高知県 880 山口県 880
+福岡県 920 北海道 940 佐賀県 960 大分県 980 長崎県 1000 熊本県 1020 宮崎県 1060 鹿児島県 1100 沖縄県 1200
+ソウル 1400 北京 1600 シンガポール 1800 バンコク 1900 シドニー 2100 ロンドン 2300 アムステルダム 2300 パリ 2400 ピサ 2500 ローマ 2500 サンフランシスコ 2600 ニューヨーク 2800 バルセロナ 2800 アテネ 2900 イスタンブール 3000 モスクワ 3000 アグラ 3100 ドバイ 3200 カイロ 3300 リオデジャネイロ 3600`.split('\n')){const v=l.split(' ');for(let i=0;i<v.length;i+=2)FARE[v[i]]=+v[i+1]}
+for(const p of PLACES)p.fare=FARE[p.n];
+const TRIP=OLDTRIP.slice().sort((a,b)=>PLACES[a].fare-PLACES[b].fare);
+TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*9/TRIP.length)});
+const OLDWORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n)),WORLD=OLDWORLD.slice().sort((a,b)=>PLACES[a].fare-PLACES[b].fare);
 WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
-const GOAL=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
-for(const p of PLACES){[p.bz,p.sv]=GOAL;p.sp=p.area==='worldx'?1.2:.84+.032*p.dif;p.eye=.82+.036*p.dif;p.cats=24}
+const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
+// レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
+const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[450,800],[500,900],[600,1050],[700,1200],[850,1500],[950,1700]];
+for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=24}
+const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
+// ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
+const STMAX=10,STATS=[
+ {n:'足の速さ',s:'走る速さ',v:l=>`+${l*4}%`},
+ {n:'つかまえる力',s:'網と罠の確率',v:l=>`+${l*2}`},
+ {n:'しのび足',s:'猫に気づかれにくい',v:l=>`${l?'-':''}${l*4}%`},
+ {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(6+l*1.2).toFixed(1)}秒`},
+ {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
+ {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`}];
+const LVMAX=STATS.length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
 const medalFor=(p,score,dex)=>score>=p.sv?(dex[p.cat.i]?3:2):score>=p.bz?1:0;
+// 追加の180種。野良60・季節と天気30・その場所だけの猫67・野生のネコ科23
+{const H=c=>c&&'#'+c,add=o=>CATS.push({i:CATS.length,...o});
+// 名前|レア度|柄|地色|濃い色|白い所|目|特徴
+for(const l of `路地裏のキジトラ|1|tabby|7a6248|2e241a|a89478|a89a2a|
+魚屋うらの茶トラ|1|tabby|e08a34|8a4418|ffeed8|7a9a2a|B
+屋根の上のサバトラ|1|tabby|868e98|2e343e|d8dee4|b0c040|
+こげ茶のトラ|1|tabby|5c4030|2a1a12|a08468|c0922a|
+うす茶のトラ|1|tabby|e8c088|b88848|fff4e0|7aa04a|
+ふるほん屋の三毛|1|calico|e8dcc4|5a3a24|fff8ea|a0862a|
+えんがわの三毛|1|calico|fffdf8|1a1820|ffffff|c0a030|B
+灰三毛|1|calico|f0f0ee|70767e|ffffff|7aa06a|
+すす色の野良|1|solid|4a474c|302e34|56535a|a8b02a|
+ねずみ色の野良|1|solid|969aa0|747a82|a8acb2|b09a30|
+こげパン猫|1|curl|7a5236|58361e|946a4a|b8a03a|
+きなこ猫|1|solid|d8b478|b89050|ecd4a4|8a9a3a|
+はい色のサビ|1|tortie|5e6068|a89070|5e6068|b0a83a|
+あか茶のサビ|1|tortie|6a3422|d88a4a|6a3422|a8a02a|
+すみ色のハチワレ|1|tux|1c1b20|100f13|ffffff|7ab04a|
+チョコのハチワレ|1|tux|5a3a28|3c2416|fdf4e8|b0a03a|
+キジのハチワレ|1|tux|7c6a50|4a3c2a|fbf4e6|8aa03a|B
+きなこのハチワレ|1|tux|dcb880|b88e54|fffaf0|7a9a4a|
+牛がらの野良|1|cow|ffffff|0f0e12|ffffff|d0a82a|B
+チョコぶち|1|cow|fbf2e6|6a4028|ffffff|9aa03a|
+サビぶち|1|cow|f6ead8|a0482a|ffffff|b0983a|
+あずき色ぶち|1|cow|fdf6f2|7c4a4a|ffffff|7aa06a|
+長靴のキジトラ|1|socks|80684c|4a3826|f8f0e0|9aa02a|
+長靴のグレー|1|socks|747a84|545a64|fdfcfa|c8a83a|
+長靴のチョコ|1|socks|5c3a28|3c2418|fdf6ec|a0b03a|
+しっぽ茶トラの白猫|1|van|fffdf8|e08838|ffffff|8ab04a|
+しっぽ灰色の白猫|1|van|fbfbfb|7c848e|ffffff|d0a03a|
+しっぽサビの白猫|1|van|fdf6ec|7a4430|ffffff|5a9ab0|B
+こげ茶白|1|bi|5e4230|3e281a|fff8ee|a8a83a|
+黒白の親分|1|bi|2a282e|18161c|fffefc|d8a82a|X
+うずまきの茶トラ|1|classic|e09448|9a5220|fbe8cc|8a9a2a|
+うずまきのキジ|1|classic|84705a|32261c|c8b294|a8b04a|
+しま足の野良|1|tiger|a48a6a|44321f|e8dcc4|a89a2a|
+灰しまの野良|1|tiger|a2a6ac|3a3e48|eceef0|7aa84a|
+港の茶白|2|bi|f0a050|c06c24|ffffff|4a9ab0|B
+港のサビ猫|2|tortie|4a3430|e09850|4a3430|5a9ab8|L
+神社の白猫|2|solid|fffefa|e6e0d4|ffffff|d8a02a|LF
+お寺の黒猫|2|solid|1e1b24|121016|2a2630|4aa87a|L
+市場のデブ猫|2|tabby|c8904c|7a4a1c|f6e2c0|9a9a2a|X
+銭湯の番猫|2|cow|fffaf0|c87840|ffffff|6a9ab0|X
+駅前の三毛|2|calico|fff6e4|8a3a20|ffffff|6aa04a|X
+公園のボス猫|2|tabby|6e6458|221c18|b8ac98|e0a82a|X
+商店街の看板猫|2|tux|d08038|9a5418|fffdf6|4a9a8a|X
+工事現場のトラ猫|2|tiger|e8a840|2c2418|fdf0cc|6a8a2a|
+長毛のキジ白|2|bi|8a7458|52402c|fffaf0|8aaa3a|L
+長毛のサバトラ|2|classic|a8b0b8|484e58|f2f4f6|a0b84a|L
+長毛のサビ|2|tortie|32242a|c87c48|32242a|c0a02a|L
+長毛のうし猫|2|cow|fffefb|1a191f|ffffff|9ab84a|L
+長毛のくつした|2|socks|484450|2c2a34|fffdfa|d0a02a|L
+長毛のしっぽ茶|2|van|fffaf2|d07830|ffffff|4a90c0|L
+折れ耳の茶トラ|2|tabby|e49c50|a85e22|fff0d8|8a8a2a|F
+折れ耳の黒猫|2|solid|2c2a32|1a181e|34323a|e8b83a|F
+折れ耳の三毛|3|calico|fff8ec|34303a|ffffff|a88a2a|F
+反り耳の白黒|3|cow|fffdfa|26242c|ffffff|5a9ab0|C
+短足の黒猫|3|solid|26232c|16141a|2e2b34|e0c03a|S
+短足の三毛|3|calico|fbf4e6|40342e|ffffff|7aa03a|S
+短足のキジトラ|3|tabby|8c785e|3c2e22|d8c6a8|c0a03a|S
+短足のハチワレ|3|tux|3c4048|262a32|ffffff|e0a83a|S
+左右ちがう目のハチワレ|3|tux|2a2830|181620|ffffff|3a90e0|O
+左右ちがう目の三毛|4|calico|fffaf0|302a34|ffffff|3a90e0|O`.split('\n')){const[n,r,pat,b,d,w,e,o]=l.split('|');add({n,r:+r,pat,b:H(b),d:H(d),w:H(w),e:H(e),o})}
+// 季節・時間・天気の猫。条件 s0春 s1夏 s2秋 s3冬 t0朝 t2夕方 t3夜 r雨
+const CN={s0:'春だけ',s1:'夏だけ',s2:'秋だけ',s3:'冬だけ',t0:'朝だけ',t2:'夕方だけ',t3:'夜だけ',r:'雨の日だけ'};
+for(const l of `桜猫|5|s0|solid|fbd4dc|f0a8b8|fff6f8|7a9a5a||flower|f48aa8|fff0f4
+つくし猫|3|s0|tabby|d8b890|9a7048|f6ead0|7a9a3a||leaf|8ab05a
+よもぎ猫|4|s0|solid|a8bc84|84985c|dce8c4|c08a3a||leaf|5c8a44
+ひなまつり猫|6|s0|solid|fff4f0|f0c8c0|ffffff|5a4a4a|L|kanzashi|f08098
+若葉猫|5|s0|spot|c4d88c|7aa04a|f0f6d8|5a8a3a||leaf|6ab04a
+ひまわり猫|5|s1|tabby|f4c23c|a86a1c|fff4cc|6a5020||flower|f8b81c|5a3a1c
+かき氷猫|5|s1|solid|d8f0fa|a8d8ee|ffffff|e05a6a|L|ball|ffffff|5ac0ec
+花火猫|7|s1|tortie|1e2450|f0704a|3a4480|ffd23f||flower|ff5a5a|ffd84a
+ラムネ猫|4|s1|point|e4f6f4|5ab4c0|ffffff|2a8ab0||ribbon|3aa0c8
+風鈴猫|6|s1|van|f8fcff|5a90d8|ffffff|3a7ad0||bell|5ab0e0
+いちょう猫|4|s2|solid|f2cc50|d0a02c|fff2c0|7a7a2a||leaf|e8b820
+お月見猫|6|s2|solid|fdf4d0|ecd890|ffffff|c0983a||onigiri|fffef4
+かぼちゃ猫|5|s2|tiger|f08a2c|5a2c18|ffe0b0|4a9a4a||ball|e87820|b85410
+くり猫|4|s2|bi|7a4426|542a14|f4d8a8|c0982a||ball|6a3a1e|d8b080
+やきいも猫|4|s2|solid|9a4a5a|783444|f8dc88|e0b03a||long|7c3448
+雪だるま猫|5|s3|solid|ffffff|dfe8f2|ffffff|2a3a4a|X|scarf|e04038
+みかん箱の猫|4|s3|bi|f4983a|d07018|fff6e8|7a9a3a|S|fruit|f28a1c
+こたつ猫|3|s3|classic|c8784a|8a4224|f8e0c4|8a9a3a|LX|scarf|c03a4a
+オーロラ猫|8|s3|clouded|a8d8d0|5a5ab0|f0fcfa|7af0c0|L||
+毛糸猫|4|s3|curl|e88a98|c06478|fce0e4|7a8ab0|L|ushanka|d85a6a|fff0f0
+朝焼け猫|4|t0|bi|f8a888|e07a68|fff4e4|6a8ad0||
+牛乳配達猫|3|t0|cow|ffffff|8a5a3c|ffffff|5a9ab0||hachi|4a90d0
+夕焼け猫|5|t2|classic|e8703c|7a2a48|ffd8a0|ffd04a||
+かげぼうし猫|5|t2|solid|4a3048|2e1c30|5e4260|ffa03a|E|
+星空猫|7|t3|spot|232a5a|e8dca0|3c4684|ffe27a||
+月夜の猫|6|t3|van|c8d0ea|f0dc8c|f0f4ff|ffe070|L|
+ふくろう猫|5|t3|tabby|7a644c|3a2a1e|d8c4a0|ff9a1a|FX|
+ランタン猫|4|t3|tiger|c84a2a|3a1410|ffce7a|ffd84a||bell|f0b03a
+てるてる猫|4|r|solid|fbfbfd|dcdfe8|ffffff|3a4a6a||hood|ffffff
+かえる猫|5|r|solid|8cc860|5c9a3c|e4f4c0|2a3a1a|S|leaf|4a9a4a`.split('\n')){const[n,r,q,pat,b,d,w,e,o,acc,c1,c2]=l.split('|'),v=+q[1];add({n,r:+r,pat,b:H(b),d:H(d),w:H(w),e:H(e),o,acc:acc||undefined,c1:H(c1),c2:H(c2),cond:[CN[q],q==='r'?w=>w.rain:q[0]==='s'?w=>w.season===v:w=>w.tod===v]})}
+// 2ひきめのご当地猫。その場所でときどき会える
+for(const l of `北海道|ラベンダー猫|solid|c0a8dc|9a80c0|ece0f6|5a8a6a||flower|9a6ad0
+青森県|ねぶた猫|tiger|e84a3a|2a2050|fff0c8|ffd23f|L|carnival|f0b030
+岩手県|座敷わらし猫|solid|2c2024|1c1216|3a2c30|c84a3a||kanzashi|d83a4a
+宮城県|ずんだ猫|solid|b4d47c|8cb050|eef6d4|6a7a2a||ball|9cc85a
+秋田県|きりたんぽ猫|classic|e4c498|a07038|fbf0dc|8a7a3a||long|e0b880
+山形県|こけし猫|mitt|f4e0c0|c84038|fffaf0|3a2a24||kanzashi|c83830
+福島県|桃色の猫|solid|f8b8b4|e89490|fff0ec|7aa05a||fruit|f48a8a
+茨城県|ネモフィラ猫|van|f4f8ff|6a9ae8|ffffff|4a80d8||flower|6aa0f0
+栃木県|ぎょうざ猫|solid|f8ecd0|e0c898|ffffff|a0803a||shachi|ecd09c
+群馬県|温泉まんじゅう猫|solid|8a5a40|6a4028|b08868|d0a83a||towel|fbfbf8
+埼玉県|深谷ねぎ猫|point|f4f8ec|6aa04a|ffffff|5a8a3a||long|8cc06a
+千葉県|菜の花猫|solid|f4dc5c|d4b430|fff8d0|5a8a3a||flower|f8d020
+東京都|人力車猫|bi|8a3a32|64241e|fff6e8|c0a83a||kasa|2a2a34
+神奈川県|中華まん猫|solid|fbf4ec|e8d8c8|ffffff|d05a4a|X|onigiri|fffaf2
+新潟県|錦鯉猫|calico|ffffff|e0402a|ffffff|2a2a3a||fish|e84a2a
+富山県|薬売り猫|tabby|b89068|5a4028|f0e0c4|7a9a4a||kasa|4a5a7a
+石川県|加賀友禅猫|calico|f6eee8|7a4a9a|ffffff|5a9a7a||kanzashi|a05ac0
+福井県|めがね猫|tux|6a7a90|48586e|fbfaf6|c8983a||shades|a83a3a
+山梨県|ほうとう猫|solid|e8c078|c89848|faeac8|8a8a3a||bowl|3a2a24
+長野県|おやき猫|spot|ecd4a0|a87840|fff8e0|7a9a3a||cake|d8ac68
+岐阜県|鵜飼い猫|tux|2c3440|1a2028|f8f4e8|e0b03a||kasa|c8a85c
+静岡県|富士山猫|van|5a80b8|3c5e94|ffffff|e0c04a||onigiri|f8fcff
+愛知県|みそかつ猫|classic|a85c34|6a3018|f0c898|c8a03a||bowl|c8382a
+三重県|忍者猫|solid|343848|22242e|444a5c|e0d04a||hood|2c3040
+滋賀県|琵琶湖の猫|point|dce8ec|4a7a94|ffffff|3a90c0||fish|6a9ab0
+京都府|八ツ橋猫|bi|ecd0a4|c09060|fffaf0|5a8a5a||leaf|7aa85a
+大阪府|串かつ猫|spot|e0a050|a05c20|fff0d0|6a7a2a||hachi|f0c83a|d8382a
+兵庫県|応援団の猫|tiger|f4d03c|1a1a1e|fffbe8|3a8a5a||hachi|fbd82a|1a1a1e
+奈良県|大仏猫|solid|7a8a6c|5a6a50|a0ae8e|e0c86a|X|pearl|5a6a50
+和歌山県|梅林の猫|van|fff4f2|c8485a|ffffff|6a8a4a||flower|f0708a
+鳥取県|松葉がに猫|mitt|ec7a4c|b8401e|ffe8d0|3a3a3a||kabuto|e0502a|f8c8a0
+島根県|勾玉猫|solid|7cc4a0|509a78|cdeedd|e0b84a||pearl|3aa07a
+岡山県|デニム猫|mitt|4a6aa4|2c4880|e8eef8|d8a03a||beret|3a5a94
+広島県|レモン猫|solid|f8ec84|e0cc48|fffde4|6a9a3a||fruit|f8e03a
+山口県|夏みかん猫|bi|fbd070|e8a838|fffcf0|5a9a4a||fruit|f8b42a
+徳島県|すだち猫|solid|8cc070|5c9444|def0cc|b8a02a||fruit|5aa03a
+香川県|オリーブ猫|solid|9aa060|747a40|d8dcb0|c8b03a||laurel|6a8a3a
+愛媛県|坊っちゃん猫|tux|3a3444|26222e|fff8ec|a8783a||hachi|2a2a34|e0b83a
+高知県|土佐の海猫|classic|5a8ab0|2c5074|e4f0f6|e0c84a||fish|e05a4a
+福岡県|博多人形猫|mitt|fdf2ea|c85a5a|ffffff|3a3a44||kanzashi|3a8ab8
+佐賀県|バルーン猫|calico|fdf4d4|e85a4a|ffffff|3a9ad0||ball|e8583a|f8d84a
+長崎県|ステンドグラス猫|tortie|3a4a94|e8a83a|5a4aa4|4ad0a0||pearl|d84a6a
+熊本県|からし蓮根猫|spot|f4d858|9a6a1c|fff8d8|7a6a2a||disc|f8f0d8|9a6a1c
+大分県|かぼす猫|spot|a8c85c|6a9034|eef4cc|8a6a2a||fruit|6aa03a
+宮崎県|モアイの猫|solid|8c8a88|6a6866|b0aeac|5a8a9a|X|leaf|5a9a4a
+鹿児島県|黒豚猫|solid|3a3238|241e24|4a4048|d89a8a|XB|cherry|b05a9a
+沖縄県|ハイビスカス猫|van|fff4e8|e84a5a|ffffff|3a9a8a||flower|f03a5a|f8d84a
+パリ|クロワッサン猫|tiger|e8a858|a8641c|fff0d0|5a8a9a||cake|e0a04c
+ロンドン|近衛兵猫|mitt|c83034|1c1a20|fff8f0|3a3a40||ushanka|1a181c|2c2a30
+ニューヨーク|タクシー猫|cow|f8c81c|1a1a1e|fff8d8|4a4a4a||hachi|f8c81c|1a1a1e
+サンフランシスコ|ケーブルカー猫|bi|8a3428|5a1c14|f8e4b8|5a9a8a||scarf|d8a43a
+ローマ|ジェラート猫|calico|fde8ec|7ac4a4|fffaf4|8a5a3a||cake|f8a8b8
+ピサ|かたむき猫|solid|f0eee8|d0ccc0|ffffff|6a8a5a|F|tophat|e8e4d8|b8a888
+バルセロナ|モザイク猫|tortie|3a94b8|f0a83a|68b8d0|e84a5a||ball|f0c43a|3a94b8
+アムステルダム|風車の猫|point|f4f0e8|3a5a9a|ffffff|4a80c0||ribbon|e8743a
+アテネ|オリーブの丘の猫|bi|a8a87c|7c7c50|fffef8|3a80c8||leaf|7a9a4a
+イスタンブール|じゅうたん猫|spot|b83a3a|f0c86a|f4d8a0|3aa0a8|L|fez|2a5a8a
+モスクワ|マトリョーシカ猫|calico|f8d84a|d83a3a|fff4d8|3a8a4a||scarf|e03a4a
+カイロ|ミイラ猫|solid|ece4cc|ccc09c|fffaea|3ac0b0|E|towel|f8f4e4
+ドバイ|金ぴかの猫|spot|f0d078|c89828|fff6d0|3a9a9a||pearl|f0c83a
+アグラ|チャイ猫|solid|c08858|986438|e8c8a0|4a8a4a||flower|f09a2a|e84a3a
+バンコク|マンゴスチン猫|mitt|6a3a5a|48243e|fff4f0|7ab04a||leaf|6aa04a
+シンガポール|らん花の猫|point|fbe8f4|b84a9a|ffffff|4a9a7a||flower|d05ab0
+北京|赤い門の猫|solid|c03a2c|982418|f0d088|e8b83a|L|turban|e0b03a|c03a2c
+ソウル|ビビンバ猫|calico|fbe8c0|d84a2a|fff8e8|5a8a3a||bowl|3a3a3e
+シドニー|サーファー猫|tabby|ecc470|c08a34|fff8e4|3aa0c8||shades|2a8ac0
+リオデジャネイロ|サンバ猫|spot|3aa868|f8d83a|e8f8c8|3a5ac0||carnival|3a90e0`.split('\n')){const[p,n,pat,b,d,w,e,o,acc,c1,c2]=l.split('|'),P=PLACES.find(q=>q.n===p);add({n,r:P.arch?7:6,pat,b:H(b),d:H(d),w:H(w),e:H(e),o,acc,c1:H(c1),c2:H(c2),loc:p,two:1,cond:[p+'だけ',()=>false]});P.cat2=CATS[CATS.length-1]}
+// 野生のネコ科の仲間。最後の数は大きさ
+for(const l of `サビイロネコ|7|spot|a88468|6a3e28|f4e4d0|b89a3a||.8|
+リビアヤマネコ|7|tabby|c8a878|7a5a3a|f4e6cc|a8b04a|E|1.04|
+ヨーロッパヤマネコ|7|tabby|8c8070|2e2822|dcd0bc|9ab04a|LX|1.08|
+ハイイロネコ|8|tabby|b4a890|7c6c54|f4ecdc|c8b84a|L|1.05|
+ジャングルキャット|7|solid|b09468|6a5030|ecdcbc|c8b03a|EQ|1.18|
+ベンガルヤマネコ|7|spot|d8a45c|3a2414|fff4e0|c0983a|R|1|
+マレーヤマネコ|8|solid|6e4a3c|4a2e24|e8d8c8|b0903a|R|.94|
+ジョフロワネコ|8|cheetah|a89880|1e1a18|f0e6d4|c0a03a|R|1|
+コドコド|8|spot|8a6444|2c1c12|e4ccaa|b0a03a|R|.86|
+パンパスネコ|8|tiger|b8a07c|6a4a30|f0e4cc|c8a03a|L|1.04|
+カナダオオヤマネコ|8|solid|b4aca4|6a6058|f8f4ee|d8b84a|LBQ|1.3|
+ジャガランディ|9|solid|8a4a34|3a2a22|785c4c|b88a3a|R|1.12|
+マーブルキャット|9|clouded|a07850|2c1c14|ecd4b0|b8903a|LR|1.04|
+アジアゴールデンキャット|9|solid|c87434|8a4418|f8dcb4|a8a03a|R|1.25|
+アフリカゴールデンキャット|9|spot|b07a54|6a4028|f0dcc4|a89a4a|R|1.28|
+アンデスヤマネコ|10|tiger|a8a8ac|6a5a52|f4f2ee|c0a84a|LR|1.08|
+ボルネオヤマネコ|10|solid|9a4a28|6a2c14|f0ccac|a89a3a|R|1.06|
+スペインオオヤマネコ|9|cheetah|c09468|2a1e16|fbf0dc|b8a84a|LBQ|1.34|
+スンダウンピョウ|10|clouded|8a7a68|1e1814|dccfb8|b09a4a|R|1.36|
+クロヒョウ|10|leopard|2a262c|100e12|343038|c8d84a|R|1.55|
+キングチーター|10|jaguar|ecc88c|20160e|fff8e8|c8903a|RT|1.52|
+ホワイトタイガー|10|bigtiger|f4f2ee|2a2628|ffffff|6ab8e8|R|1.8|
+ホワイトライオン|10|solid|f6ecd8|dccaa4|ffffff|5aa8d8|R|1.8|lion`.split('\n')){const[n,r,pat,b,d,w,e,o,z,acc]=l.split('|');add({n,r:+r,pat,b:H(b),d:H(d),w:H(w),e:H(e),o,acc:acc||undefined,c1:'#efe0c0',c2:'#fbf4e4',z:+z,wild:true})}}
+// その土地で出会いやすい、野生のネコ科
+for(const l of `長崎県|ツシマヤマネコ
+沖縄県|イリオモテヤマネコ
+北海道|オオヤマネコ
+ソウル|ベンガルヤマネコ,トラ
+北京|マヌルネコ,ハイイロネコ,ユキヒョウ
+シンガポール|マレーヤマネコ,マーブルキャット,スンダウンピョウ,ボルネオヤマネコ
+バンコク|アジアゴールデンキャット,スナドリネコ,ウンピョウ
+アグラ|サビイロネコ,ジャングルキャット,トラ,ホワイトタイガー
+ドバイ|スナネコ,カラカル,ヒョウ
+カイロ|リビアヤマネコ,ジャングルキャット,サーバル
+イスタンブール|リビアヤマネコ,カラカル
+アテネ|ヨーロッパヤマネコ
+ローマ|ヨーロッパヤマネコ
+ピサ|ヨーロッパヤマネコ
+パリ|オオヤマネコ,ヨーロッパヤマネコ
+ロンドン|ヨーロッパヤマネコ,クロヒョウ
+アムステルダム|ヨーロッパヤマネコ
+バルセロナ|スペインオオヤマネコ
+モスクワ|オオヤマネコ,マヌルネコ,ユキヒョウ
+サンフランシスコ|ボブキャット,ピューマ
+ニューヨーク|ボブキャット,カナダオオヤマネコ,ピューマ
+リオデジャネイロ|オセロット,マーゲイ,ジャガランディ,パンパスネコ,ジャガー`.split('\n')){const[p,k]=l.split('|');PLACES.find(q=>q.n===p).nat=k.split(',').map(n=>CATS.find(c=>c.n===n))}
