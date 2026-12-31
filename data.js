@@ -134,27 +134,34 @@ const CATS=`茶トラ|1|tabby|d98a45|a85a20|f6e3cb|9a8a35|
 長靴の黒猫|1|socks|3a343e|221d26|ffffff|d9b83a|
 サビ白|1|calico|f6efe2|4a3428|ffffff|b0943a|
 灰トラの長毛|2|tabby|9a9ca2|4a4c54|ecebe8|8fae4a|L`.split('\n').map((l,i)=>{const[n,r,pat,b,d,w,e,o]=l.split('|'),h=c=>'#'+c.slice(0,6);return{i,n,r:+r,pat,b:h(b),d:h(d),w:h(w),e:h(e),o:o||''}});
-//  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ 煮干しやまたたびにつられる率 網の成功率
+//  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ 煮干しやまたたびにつられる率 網と罠の確率にかける倍率
 const RARE=[0,
- {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:0.78},
- {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:0.73},
- {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:0.67},
- {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:0.6},
- {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.52},
- {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.45},
- {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.38},
- {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.32},
- {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.26},
- {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.2},
- {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.28}];
+ {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:1.3},
+ {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:1.2},
+ {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:1.1},
+ {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:1},
+ {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.9},
+ {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.8},
+ {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.7},
+ {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.6},
+ {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.52},
+ {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.45},
+ {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.5}];
 const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
+// ---- お店の品。右にいくほど高くて良い。範囲は 1m=20
+const M=20,LURES={bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる'},food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'15m先まで。長く食べる'},mata:{n:'マタタビ',m:20,price:130,add:.3,eat:3,s:'20m先まで。うとうとする'}};
+const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
+const NETS=[{n:'普通のあみ',p:.4,price:0},{n:'銀のあみ',p:.65,price:2000},{n:'金のあみ',p:.8,price:6000}];
+// 捕獲の依頼
+const CLIENT=['商店街の会長','小学校の先生','近所のおばあさん','八百屋さん','町内会長','動物病院の先生','カフェの店長','アパートの大家さん','図書館の人','交番のおまわりさん'];
+const REASON=['飼い主が、ずっと帰りを待っています。','けがをしているようなので、手当てをしたいです。','迷子のようです。保護してください。','魚をとられて困っています。','車の多い所にいて心配です。','里親さんが決まりました。','子どもたちが心配しています。','雨の前に、保護してあげたいです。'];
 const HEROES=[
- {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,baits:4,mata:2,golds:2,traps:2,calm:1,radar:760},
- {id:'boy',n:'男の子',s:'足が速い。金の網を4つ持つ',sp:210,net:72,baits:4,mata:2,golds:4,traps:2,calm:1},
- {id:'fish',n:'魚屋のおじさん',s:'煮干し8個。猫に気づかれにくい',sp:176,net:72,baits:8,mata:2,golds:2,traps:2,calm:.74},
- {id:'bear',n:'熊',s:'網が遠くまで届く。足音は大きい',sp:178,net:96,baits:4,mata:3,golds:2,traps:3,calm:1.12}];
+ {id:'det',n:'伝説の猫探偵',s:'地図に猫が映る。依頼の猫もわかる',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
+ {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
+ {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ用意。気づかれにくい',sp:176,net:72,free:{bait:5,box:1},calm:.74},
+ {id:'bear',n:'熊',s:'あみが遠くまで届く。罠も毎回3つ用意',sp:178,net:96,free:{bait:2,box:3},calm:1.12}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
  city:{lv:1,n:'都会',d:'猫はゆっくり。建物が多く、見失いやすい',sp:.8},
