@@ -35,7 +35,7 @@ function hero(h,w,{t,dt,f,moving,ground,calm,first,show}){const p=w.p,G=GAIT[w.h
 // ---- 猫。だれにも気づいていない時は、毛づくろい・あくび・のびをする
 const calmCat=c=>c.mode==='sit'&&c.pose==='sit'&&!c.got&&!c.hop&&!(c.sus>0)&&!(c.alert>0)&&!(c.aware>.08),act=(c,t,i)=>{if(!calmCat(c))return null;const x=(t+i*5.3)%21;return x>2&&x<6.2?['lick',x-2,4.2]:x>10&&x<11.7?['yawn',x-10,1.7]:x>15&&x<17.6?['stretch',x-15,2.6]:null},stretch=(c,t,i)=>act(c,t,i)?.[0]==='stretch';
 function cat(g,c,t,i,dt,f,go,run,h){const ph=c.ph*1.25,L=g.legs,B=g.body,H=g.head,T=g.tail;let up=0;B.rotation.z=0;B.scale.z=.84;g.s0??=g.scale.x;
- if(run){L.forEach((q,j)=>{q.rotation.x=sin(ph+(j<2?.35:PI)+(j%2)*.3)*1.12});B.rotation.x=sin(ph+.5)*.17;B.scale.z=.84*(1+.11*sin(ph+.2));H.position.y+=sin(ph+.5)*-1.4;H.rotation.x=.1-B.rotation.x*.5;T.rotation.z=sin(t*8+i)*.14;up=Math.max(0,Math.cos(ph))*1.5}
+ if(run){L.forEach((q,j)=>{q.rotation.x=sin(ph+(j<2?.35:PI)+(j%2)*.3)*(j<2?.95:.78)});B.rotation.x=sin(ph+.5)*.17;B.scale.z=.84*(1+.11*sin(ph+.2));H.position.y+=sin(ph+.5)*-1.4;H.rotation.x=.1-B.rotation.x*.5;T.rotation.z=sin(t*8+i)*.14;up=Math.max(0,Math.cos(ph))*1.5}
  else if(go){B.rotation.z=sin(ph)*.06;B.position.y+=Math.abs(Math.cos(ph))*.5;H.position.y+=sin(ph*2)*.35;H.rotation.x+=sin(ph*2)*.035;if(c.got||c.mode==='come'||c.mode==='lure'){T.rotation.x=.3;T.rotation.z=sin(t*2.6+i)*.12+sin(t*24)*.03}}
  const a=act(c,t,i);if(a){const[k0,x,D]=a,k=env(x,D,.4);if(k0==='lick'){H.rotation.set(.5*k+sin(t*8.5)*.17*k,.35*k,.32*k);H.position.y-=1.4*k;L[0].rotation.x=-1.35*k-sin(t*8.5)*.12*k;L[0].position.y+=3.2*k;L[0].position.z+=2*k;if(k>.6)g.mood=1}
   else if(k0==='yawn'){H.rotation.set(-.42*k,0,.08*k);if(k>.55)g.mood=3}
