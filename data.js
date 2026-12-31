@@ -140,13 +140,13 @@ const RARE=[0,
  {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:1.2},
  {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:1.1},
  {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:1},
- {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.9},
- {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.8},
- {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.7},
- {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.6},
- {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.52},
- {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.45},
- {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.5}];
+ {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:.85},
+ {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:.7},
+ {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:.55},
+ {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:.42},
+ {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:.32},
+ {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:.22},
+ {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:.35}];
 const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
@@ -392,7 +392,7 @@ const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
 const STMAX=10,STATS=[
  {n:'足の速さ',s:'走る速さ',v:l=>`+${l*4}%`},
- {n:'つかまえる力',s:'網と罠の確率',v:l=>`+${l*2}`},
+ {n:'つかまえる力',s:'網と罠の確率',v:l=>`+${l}`},
  {n:'しのび足',s:'猫に気づかれにくい',v:l=>`${l?'-':''}${l*4}%`},
  {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(6+l*1.2).toFixed(1)}秒`},
  {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
@@ -618,7 +618,7 @@ for(const l of `長崎県|ツシマヤマネコ
 const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
 const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
 // 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
-const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
+const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
 // ---- 育てる物。t は遊ぶ回数、y は実る数、lv は必要な「育てる力」
 const CROPS={
  fry:{n:'稚魚',o:'魚',tank:1,t:1,y:3,lv:0,c:'#7fb2cc'},
@@ -641,4 +641,4 @@ const HOLD={norm:['fry','fry','herb'],big:['iron','iron','fry'],strong:['iron','
 const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':x<.75?'bell':'dia';if(x<.015+.008*k.r)return'bell';if(R()>.32+.04*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
 // ---- 神秘の星。1回あそぶと 1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
 TODS.push({n:'星空',top:'#1c1250',low:'#b877d8',sun:'#ffe4ff',si:1.5,hs:'#c0b0ff',hg:'#8a68a8',hi:.95,dir:[-300,380,250],ex:1.05});
-const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:1.7,cats:34,cat:null};
+const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:2.6,cats:34,cat:null};
