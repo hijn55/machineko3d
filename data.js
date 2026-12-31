@@ -153,7 +153,7 @@ CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r
 // ---- お店の品。右にいくほど高くて良い。範囲は 1m=20
 const M=20,LURES={bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる'},food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'15m先まで。長く食べる'},mata:{n:'マタタビ',m:20,price:130,add:.3,eat:3,s:'20m先まで。うとうとする'}};
 const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
-const NETS=[{n:'普通のあみ',p:.4,price:0},{n:'銀のあみ',p:.65,price:1600},{n:'金のあみ',p:.8,price:4800}];
+const NETS=[{n:'普通のあみ',p:.3,price:0},{n:'銀のあみ',p:.55,price:400,use:20},{n:'金のあみ',p:.7,price:600,use:10}],ROCKET={n:'ロケットランチャー網',p:.9,price:900,use:3};// use は投げられる回数
 const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
@@ -356,7 +356,7 @@ TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*10/TRIP.len
 const WORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n));
 WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
-const GOAL=[500,900],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
+const GOAL=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
 for(const p of PLACES){[p.bz,p.sv]=GOAL;p.sp=p.area==='worldx'?1.2:.84+.032*p.dif;p.eye=.82+.036*p.dif;p.cats=24}
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある

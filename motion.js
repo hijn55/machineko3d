@@ -10,14 +10,14 @@ const IDLE={
  bear(h,k,x){h.arms[0].rotation.x=mix(h.arms[0].rotation.x,-2.65+sin(x*17)*.13,k);h.rotation.z+=.06*k;return[-.2*k,.12*k]},
  tama(h,k,x){h.arms[0].rotation.x=mix(h.arms[0].rotation.x,-2.45,k);h.rotation.x+=.05*k;return[sin(x*2)*.6*k,0]}};
 function hero(h,w,{t,dt,f,moving,ground,calm,first,show}){const p=w.p,G=GAIT[w.h.id]||GAIT.det,ease=mix;h.rotation.order='YXZ';h.S??=h.scale.x;if(first){h.vs=h.tr=h.mv=0;h.it=0;h.pa=h.a}h.pa??=h.a;
- const spd=cl((p.v??p.sp)/210,0,1),sneak=p.sp>0&&p.sp<100,go=sneak?.45:1,u=h.mv=ease(h.mv||0,moving?1:0,f(11)),A=(h.ph=(h.ph||0)+(moving?(p.v??p.sp)*dt*.0978*G.fr:0)),s=sin(A),c=Math.cos(A),B=calm?.4:1;
+ const spd=cl((p.v??p.sp)/155,0,1),sneak=p.sp>0&&p.sp<100,go=sneak?.45:1,u=h.mv=ease(h.mv||0,moving?1:0,f(11)),A=(h.ph=(h.ph||0)+(moving?(p.v??p.sp)*dt*.0978*G.fr:0)),s=sin(A),c=Math.cos(A),B=calm?.4:1;
  h.vs=ease(h.vs||0,moving?spd:0,f(5));const acc=cl((moving?spd:0)-h.vs,-1,1),da=wrap(h.a-h.pa)/Math.max(.004,dt);h.pa=h.a;h.tr=ease(h.tr||0,cl(-da*.05*spd,-.2,.2),f(7));
  const hc=w.line.find(q=>q.held>0),q=hc?.8-hc.held:0,hk=hc?Math.min(1,q/.16)*Math.min(1,hc.held/.14):0,jump=hc&&!calm?sin(Math.min(1,q/.5)*PI):0,land=hc&&q>.5?sin(cl((q-.5)/.2,0,1)*PI):0;
  h.position.set(p.x,ease(h.position.y,ground+(sneak?0:Math.abs(c)*G.bob*u*B),first?1:f(18))+jump*6,p.y);
  h.scale.set(h.S,h.S*(1-G.sq*(1-Math.abs(c))*u*go*B+(1-u)*sin(t*2)*.007+jump*.05-land*.11),h.S);
  h.rotation.set((sneak?.2:G.lean*spd)*u+acc*.3*B,h.a,c*G.roll*u*go*B+h.tr*B);
  const br=sin(t*2)*.03,sw=s*G.amp*go*u;h.legs[0].rotation.x=sw;h.legs[1].rotation.x=-sw;h.arms.forEach((a,i)=>{a.z0??=a.rotation.z;a.rotation.x=(i?1:-1)*(sw*G.arm-br*(1-u))+(sneak?-.35*u:0);a.rotation.z=a.z0*(1+hk*1.6+spd*u*.35)});
- let hy=0,hx=0;const busy=moving||w.st||w.net||w.pet>0||hc;h.it=busy?0:(h.it||0)+dt;
+ let hy=0,hx=0;const busy=moving||w.st||w.net||w.pet>0||hc||w.rk;h.it=busy?0:(h.it||0)+dt;
  if(h.it>3){const x=(h.it-3)%9;if(x<3.2){[hy,hx]=IDLE[w.h.id](h,env(x,3.2),x)}}
  if(w.pet>0){const k=Math.min(1,w.pet*4,(1.5-w.pet)*6);h.rotation.x=.3*k;h.arms[1].rotation.x=ease(h.arms[1].rotation.x,-1.15+sin(t*9)*.28,k)}
  // 構える: 体をひねって、うでを後ろへ引く
@@ -26,6 +26,7 @@ function hero(h,w,{t,dt,f,moving,ground,calm,first,show}){const p=w.p,G=GAIT[w.h
  const n=w.net;if(n){const v=1-(1-cl(n.t/.17,0,1))**3,a=n.t-n.T,hit=n.cs.length>0&&a>0;h.arms[1].rotation.x=mix(-2.95,.35,v);h.arms[0].rotation.x=mix(-1.1,.75,v);h.rotation.y+=mix(.34,-.42,v);h.rotation.x+=.34*sin(cl(n.t/.42,0,1)*PI);h.legs[0].rotation.x=-.62*v;h.legs[1].rotation.x=.58*v;const fw=4*v*(n.miss?1-sm((a-.15)/.2):1);h.position.x+=sin(h.a)*fw;h.position.z+=Math.cos(h.a)*fw;
   if(hit){const k=sm(a/.12),j=sin(a*34)*.05*B;h.arms[1].rotation.x=mix(h.arms[1].rotation.x,-1.05+j*2,k);h.arms[0].rotation.x=mix(h.arms[0].rotation.x,-1.05-j*2,k);h.rotation.x=mix(h.rotation.x,-.14+j,k);h.rotation.y=mix(h.rotation.y,h.a,k);h.scale.y*=1-.05*k}else if(n.miss){const k=sm(a/.15);h.rotation.x+=.2*k;hx+=.35*k}}
  if(hk>0){for(const a of h.arms)a.rotation.x=ease(a.rotation.x,-1.95,hk);h.rotation.x=ease(h.rotation.x,-.07,hk)}
+ if(w.rk){const k=sm(w.rk.t/.25);for(const a of h.arms)a.rotation.x=ease(a.rotation.x,-1.6,k);h.rotation.x=-.12*k-(w.rk.t>.33?.25*Math.exp(-(w.rk.t-.33)*5):0)}
  h.lift=hk;
  if(h.head){const H=h.head.rotation;H.y=ease(H.y,moving?-h.tr*1.6:hy||(w.st?-.3:sin(t*.6)*.22),f(6));H.x=ease(H.x,sneak?-.12:hk>0?-.15:hx||(moving?-G.lean*spd*.7:sin(t*1.9)*.02),f(8));H.z=ease(H.z,moving?-c*G.roll*.6*u:sin(t*.43)*.05,f(6))}
  if(h.net)h.net.rotation.set(show?-1.2:.12,show?.95:.42,0);
