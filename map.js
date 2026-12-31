@@ -2,7 +2,7 @@
 const BW=400,BH=200,RD=100,COLS=6,ROWS=8,W=RD+COLS*(BW+RD),H=RD+ROWS*(BH+RD);
 const rr=(l,h)=>l+Math.random()*(h-l),ri=(l,h)=>Math.floor(rr(l,h+1)),pick=v=>v[Math.floor(Math.random()*v.length)],ch=p=>Math.random()<p;
 const mix=v=>{v=[...v];for(let i=v.length;i-->1;){const j=ri(0,i);[v[i],v[j]]=[v[j],v[i]]}return v};
-const SOLID={tree:[14,12],vend:[36,24],plant:[74,18],bins:[54,22],box:[36,24],post:[26,20],bench:[70,20],lamp:[10,10],pole:[10,10],parked:[114,46],shrine:[170,66],fountain:[108,56],phone:[24,24],hydrant:[12,12],stall:[78,40],hay:[40,30],scare:[10,10],shed:[70,50],truck:[104,44],jizo:[40,18],wall:[96,10]};
+const SOLID={tree:[14,12],vend:[36,24],plant:[74,18],bins:[54,22],box:[36,24],post:[26,20],bench:[70,20],lamp:[10,10],pole:[10,10],parked:[114,46],shrine:[170,66],fountain:[108,56],phone:[24,24],hydrant:[12,12],stall:[78,40],hay:[40,30],scare:[10,10],shed:[70,50],truck:[104,44],jizo:[40,18],wall:[96,10],crystal:[46,26],mush:[24,16],ship:[84,60],rock2:[52,28],crater:[70,40]};
 // 名所の当たり判定 [左,上,幅,奥行] を名所の中心から
 const GATE=(x,w=16)=>[[-x-w/2,-8,w,16],[x-w/2,-8,w,16]];
 const LSOL={torii:GATE(72),senbon:[[-32,-70,8,140],[24,-70,8,140]],tsuzumi:GATE(66,34),redgate:GATE(66,20),arch:[[-150,-16,300,32]],susp:[[-160,-18,320,36]],tower:[[-62,-58,30,30],[32,-58,30,30],[-62,28,30,30],[32,28,30,30]],rocks:[[-80,-34,86,62],[34,-20,46,40]],dune:[],lantern:[[-60,-8,14,16],[-7,-8,14,16],[46,-8,14,16]],pyramid:[[-104,-74,208,148]],colosseum:[[-116,-70,232,140]],sands:[[-120,-34,240,68]],opera:[[-128,-54,256,108]],mosque:[[-112,-66,224,132]],taj:[[-112,-66,224,132]],castle:[[-92,-68,184,136]],parthenon:[[-104,-60,208,120]],onsen:[[-104,-44,208,88]],dino:[[-70,-26,130,52]]};
@@ -11,7 +11,7 @@ const FILL={
  city:[['街',35],['公園',4],['池',1],['神社',2],['駐車場',1],['広場',3]],
  town:[['街',25],['公園',7],['池',3],['神社',2],['駐車場',4],['広場',3],['畑',2]],
  rural:[['田んぼ',15],['畑',8],['農家',9],['林',7],['池',3],['神社',2],['公園',2]],
- world:[['街',32],['公園',7],['池',2],['広場',5]]};FILL.worldx=FILL.world;
+ world:[['街',32],['公園',7],['池',2],['広場',5]]};FILL.worldx=FILL.world;FILL.star=[['結晶の森',16],['星の花畑',12],['光る池',6],['クレーター',12]];
 const HT={paris:[136,170],london:[100,136],ny:[136,202],bcn:[128,162],rome:[96,130],ams:[100,134],sf:[98,122],ist:[96,130],moscow:[98,134],cairo:[70,134],dubai:[70,104],agra:[70,104],rio:[62,122],sg:[84,104],syd:[88,104],seoul:[58,62],bj:[58,62],athens:[62,98],bkk:[66,100]};
 const TOWERS={ny:.38,dubai:.5,sg:.32,syd:.25,seoul:.32,bj:.12,bkk:.18,london:.08,rio:.12,moscow:.05};
 function makeMap(S){
@@ -25,7 +25,7 @@ function makeMap(S){
  const tw=TOWERS[S.arch]||0,types=jp?(area==='city'?['biru','biru','shop','shop','shop','biru','house']:['house','house','shop','shop','biru']):['house','house','shop','shop','shop'];
  const small=jp?['vend','plant','bins','box','post','lamp','vend','plant']:['plant','lamp','bench','bins','plant',...({london:['phone','phone'],ny:['hydrant','hydrant'],cairo:['stall','stall'],ist:['stall','stall'],agra:['stall','stall'],bkk:['stall','stall'],rio:['stall'],bj:['stall'],bcn:['stall'],paris:['stall']}[S.arch]||[])];
  let home;
- for(const b of blocks){const{x,y,k}=b;places.push({x:x+BW/2,y:y+BH/2,k:k==='名所'?S.ln:k==='街'?'家なみ':k==='自宅'?'自宅の近く':k});
+ for(const b of blocks){const{x,y,k}=b;places.push({x:x+BW/2,y:y+BH/2,k:k==='名所'?S.ln:k==='街'?'家なみ':k==='自宅'?S.star?'宇宙船の近く':'自宅の近く':k});if(S.star&&k!=='名所'){const P=(t,l)=>{for(const[i,j]of l)put(t,x+i+rr(-12,12),y+j+rr(-8,8),{c:ri(0,99)})};if(k==='自宅'){put('ship',x+BW/2,y+118);P('crystal',[[50,70],[350,80]]);P('mush',[[60,180],[340,184],[110,60]]);home={x:x+BW/2,y:y+BH-28}}if(k==='結晶の森'){P('crystal',[[50,56],[142,96],[236,50],[330,100],[80,176],[190,170],[352,188]]);P('mush',[[284,150]])}if(k==='星の花畑'){P('mush',[[60,60],[330,76],[200,176]]);P('rock2',[[180,80]]);put('tree',x+376,y+30);put('tree',x+26,y+170)}if(k==='光る池'){objs.push({t:'pond',x:x+200,y:y+104});solids.push({x:x+112,y:y+62,w:176,h:84});P('crystal',[[46,60],[356,176]]);P('mush',[[350,50],[50,180]])}if(k==='クレーター'){P('crater',[[120,100],[290,140]]);P('rock2',[[40,50],[350,50]]);P('crystal',[[210,50]])}continue}
   if(k==='街'){
    if(area==='city'||tw>0&&ch(tw)){ // 2列にぎっしり
     row(x,y+70,area==='city'?['biru','biru','tower','biru']:['tower','tower','biru'],84,120,26,44,{d:58});row(x,y+158,types,82,118,26,42,{d:60});
@@ -46,6 +46,7 @@ function makeMap(S){
   if(k==='畑'){objs.push({t:'field',x:x+200,y:y+100});if(ch(.7))put('scare',x+rr(120,280),y+100);if(ch(.5))put('hay',x+40,y+BH+2);if(ch(.4))put('truck',x+BW-70,y+BH+8)}
   if(k==='田んぼ'){objs.push({t:'paddy',x:x+200,y:y+100});if(ch(.35))put('scare',x+rr(80,320),y+100);if(ch(.25))put('jizo',x+rr(50,350),y+BH+12);if(ch(.3))put('tree',x+pick([-8,BW+8]),y+BH+8)}
  }
+ if(S.star)return{spots,objs,solids,people,cars,places,blocks,home};
  if(jp)for(const b of blocks)put('pole',b.x-12,b.y-8);
  for(const b of mix(blocks).slice(0,20)){if(['名所','田んぼ','畑'].includes(b.k))continue;const x=b.x+rr(20,BW-20),y=b.y+BH+13;if(!solids.some(s=>x+24>s.x&&x-24<s.x+s.w&&y+20>s.y&&y-20<s.y+s.h))put('carton',x,y)}
  const np=area==='rural'?10:18;for(const b of mix(blocks)){if(people.length>=np)break;if(['神社','自宅','名所','林'].includes(b.k))continue;const x=b.x+rr(10,BW-10),y=b.y+BH+16;if(solids.some(s=>x+16>s.x&&x-16<s.x+s.w&&y+12>s.y&&y-14<s.y+s.h))continue;people.push({x,y,dir:0,wait:0,k:{c:pick(['#a8453a','#3d6791','#5a7d5f','#6f5d86','#d8d3c8','#c08a3e']),p:pick(['#3a4458','#4f4650','#7d6a52']),h:pick(['#241d22','#543628','#aaa39c']),sk:pick(['#eec3a0','#d39e76','#9a6a48'])}});solids.push({x:x-9,y:y-8,w:18,h:14})}

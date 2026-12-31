@@ -29,7 +29,7 @@ function hero(h,w,{t,dt,f,moving,ground,calm,first,show}){const p=w.p,G=GAIT[w.h
  if(w.rk){const k=sm(w.rk.t/.25);for(const a of h.arms)a.rotation.x=ease(a.rotation.x,-1.6,k);h.rotation.x=-.12*k-(w.rk.t>.33?.25*Math.exp(-(w.rk.t-.33)*5):0)}
  h.lift=hk;
  if(h.head){const H=h.head.rotation;H.y=ease(H.y,moving?-h.tr*1.6:hy||(w.st?-.3:sin(t*.6)*.22),f(6));H.x=ease(H.x,sneak?-.12:hk>0?-.15:hx||(moving?-G.lean*spd*.7:sin(t*1.9)*.02),f(8));H.z=ease(H.z,moving?-c*G.roll*.6*u:sin(t*.43)*.05,f(6))}
- if(h.net)h.net.rotation.set(show?-1.2:.12,show?.95:.42,0);
+ if(h.net){h.net.visible=!w.net;h.net.rotation.set(-h.arms[1].rotation.x*.7+sin(t*2)*.05,0,-h.arms[1].rotation.z*.7+c*.1*u)}
  if(h.tail){const T=h.tail.rotation;if(h.tail.soft){T.z=sin(t*3)*.07+s*.16*u-h.tr*1.2;T.x=ease(T.x,u*(.12+spd*.38)+acc*.5+jump*.5,f(7))}else T.z=sin(t*3)*.3-h.tr}
  return hk}
 // ---- 猫。だれにも気づいていない時は、毛づくろい・あくび・のびをする
