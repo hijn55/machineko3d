@@ -163,16 +163,16 @@ const M=20,LURES={
  gfish:{n:'幻の黄金魚',m:28,add:.45,eat:14,s:'伝説級やご当地の猫が好き',like:c=>c.k.r>7||!!c.k.loc},
  bell:{n:'幸運の鈴',m:0,bell:90,s:'90秒間、珍しい猫が出やすい'}};
 const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
-const NETS=[ // p 確率 use 投げられる回数 kd 強い相手 st/sz/fs 強さ・大きさ・速さの星
+const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星
  {n:'普通のあみ',sn:'普通のあみ',p:.2,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
- {n:'大型網',sn:'大型網',p:.3,price:300,use:12,kd:'big',st:2,sz:5,fs:1,c:'#5f9a52'},
- {n:'強化網',sn:'強化網',p:.4,price:700,use:30,kd:'strong',st:5,sz:3,fs:2,c:'#6d7a86'},
- {n:'透明網',sn:'透明網',p:.5,use:12,kd:'wary',st:2,sz:3,fs:4,c:'#58b4dc'},
- {n:'重力網',sn:'重力網',p:.6,use:24,kd:'fast',st:4,sz:3,fs:5,c:'#7d4fc4'},
- {n:'黄金網',sn:'黄金網',p:.65,use:18,kd:'rare',st:3,sz:3,fs:3,c:'#e0a010'},
- {n:'虹色網',sn:'虹色網',p:.7,use:18,kd:'odd',st:3,sz:4,fs:4,c:'#e0559a',rb:1},
- {n:'ダイヤモンド網',sn:'ダイヤ網',p:.8,use:30,kd:'all',st:5,sz:4,fs:4,c:'#2fa8d8'},
- {n:'神秘の網',sn:'神秘の網',p:.95,use:30,kd:'all',st:5,sz:5,fs:5,c:'#18b89a'}],ROCKET={n:'ロケットランチャー網',p:.9,price:900,use:3};// use は投げられる回数
+ {n:'大型網',sn:'大型網',p:.3,price:100,use:2,kd:'big',st:2,sz:5,fs:1,c:'#5f9a52'},
+ {n:'強化網',sn:'強化網',p:.4,price:400,use:5,kd:'strong',st:5,sz:3,fs:2,c:'#6d7a86'},
+ {n:'透明網',sn:'透明網',p:.5,use:2,kd:'wary',st:2,sz:3,fs:4,c:'#58b4dc'},
+ {n:'重力網',sn:'重力網',p:.6,use:4,kd:'fast',st:4,sz:3,fs:5,c:'#7d4fc4'},
+ {n:'黄金網',sn:'黄金網',p:.65,use:3,kd:'rare',st:3,sz:3,fs:3,c:'#e0a010'},
+ {n:'虹色網',sn:'虹色網',p:.7,use:3,kd:'odd',st:3,sz:4,fs:4,c:'#e0559a',rb:1},
+ {n:'ダイヤモンド網',sn:'ダイヤ網',p:.8,use:5,kd:'all',st:5,sz:4,fs:4,c:'#2fa8d8'},
+ {n:'神秘の網',sn:'神秘の網',p:.95,use:5,kd:'all',st:5,sz:5,fs:5,c:'#18b89a'}],ROCKET={n:'ロケットランチャー網',p:.9,price:400,use:3};// ロケットは撃てる数
 const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
