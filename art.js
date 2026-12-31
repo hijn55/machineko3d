@@ -13,5 +13,5 @@ const L=(p,c,w=2)=>{G.strokeStyle=col(c);G.lineWidth=w;G.lineCap='round';G.begin
 const Q=(x,y,a,b,x2,y2,c,w)=>{G.strokeStyle=col(c);G.lineWidth=w;G.lineCap='round';G.beginPath();G.moveTo(x,y);G.quadraticCurveTo(a,b,x2,y2);G.stroke()};
 const shade=(x,y,w,h,a=.16)=>{G.fillStyle=`rgba(30,15,60,${a})`;G.fillRect(x,y,w,h)};
 const shadow=(x,y,a,b=5)=>{G.fillStyle='rgba(30,15,60,.22)';G.beginPath();G.ellipse(x,y,a,b,0,0,7);G.fill()};
-const T=(s,x,y,z,c,raw)=>{G.fillStyle=raw?c:col(c);G.font=`400 ${z}px "Mochiy Pop One",sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText(s,x,y)};
+const T=(s,x,y,z,c,raw)=>{G.fillStyle=raw?c:col(c);G.font=z>=17?`400 ${z}px "Dela Gothic One",sans-serif`:`700 ${z}px "Zen Maru Gothic",sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText(s,x,y)};
 

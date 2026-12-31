@@ -62,8 +62,14 @@ vWN=normalize(mat3(modelMatrix)*normal);`);
  const leafM=o=>base(new T3.MeshStandardMaterial({vertexColors:true,map:leaves,alphaTest:.5,side:T3.DoubleSide,roughness:.9,metalness:0,...o}),true,false);
  // 空
  const sky=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T3.Color()},low:{value:new T3.Color()},sun:{value:new T3.Vector3()},sc:{value:new T3.Color()},cl:{value:.5},ni:{value:0},uTime:U.uTime},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,low,sun,sc;uniform float cl,ni,uTime;void main(){vec3 v=normalize(d);float h=max(v.y,0.);vec3 c=mix(low,top,pow(smoothstep(-.02,.75,h),.55));float s=max(dot(v,normalize(sun)),0.);c+=sc*(pow(s,900.)*(ni>.5?2.:9.)+pow(s,24.)*.22+pow(s,5.)*.12)*(1.-ni*.6);
- if(v.y>.015){vec2 p=v.xz/(v.y+.16);float n=fbm(vec3(p*1.5+uTime*.006,1.))*.75+vn(vec3(p*9.,3.))*.09+vn(vec3(p*22.,5.))*.04;float a=smoothstep(1.-cl,1.1-cl*.86,n+.2)*smoothstep(.015,.13,v.y);float l=smoothstep(.3,.85,fbm(vec3(p*1.5+sun.xz*.0004,1.)));vec3 cc=mix(vec3(1.08),mix(low,top,.3),smoothstep(.35,.75,l)*.6);cc=mix(cc,sc,.18);c=mix(c,cc*(ni>.5?.09:1.),a*.88);
+  fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,low,sun,sc;uniform float cl,ni,uTime;
+// 絵本のような入道雲。もくもくの丸を寄せて、日の側を明るく
+vec4 cum(float x,float y,float s,float cut,vec2 L,float P){float best=9.,lit=0.,hy=0.;float c=floor(x);for(int j=-1;j<2;j++){float id=c+float(j),ih=mod(id,P),h=h3(vec3(ih,s,1.7)),h2=h3(vec3(ih,s,9.3));if(h<cut)continue;float cx=id+.5+(h2-.5)*.5,b=.05+h2*.16,z=.55+.6*h,m=9.,l1=9.;for(int p=0;p<7;p++){float f=float(p)-3.,q=fract(h*37.7+float(p)*.618);vec2 o=vec2(cx+f*.155*z,b+(.115-abs(f)*.022+q*.05)*z),e=vec2(x,y)-o;float r=(.175-abs(f)*.026+q*.045)*z,dd=length(e)-r;m=min(m,dd);l1=min(l1,length(e+L*.085*z)-r);}m=max(m,b-y);if(m<best){best=m;lit=l1;hy=(y-b)/(.36*z);}}return vec4(best,lit,hy,1.);}
+void main(){vec3 v=normalize(d);float h=max(v.y,0.);vec3 c=mix(low,top,pow(smoothstep(-.02,.75,h),.55));float s=max(dot(v,normalize(sun)),0.);c+=sc*(pow(s,900.)*(ni>.5?2.:9.)+pow(s,24.)*.22+pow(s,5.)*.12)*(1.-ni*.6);
+ if(cl<.8&&v.y>.01){float az=atan(v.z,v.x)+uTime*.0009,sa=atan(sun.z,sun.x);float dz=mod(sa-az+3.1416,6.2832)-3.1416;vec2 LL=normalize(vec2(clamp(dz,-1.,1.),1.1));float y=asin(v.y);
+  for(int i=0;i<2;i++){float P=i==0?18.:9.,k=P/6.2831853;vec4 q=cum(mod(az*k+P,P),(y-(i==0?.02:.13))*k,float(i)+3.,i==0?.2:.4-cl*.2,LL,P);float w=fwidth(y)*k+.004;float a=smoothstep(w,-w,q.x);vec3 sh=mix(mix(low,top,.42),vec3(.86,.9,1.),.35),hi=mix(vec3(2.3),sc*2.,.25);float t=smoothstep(-.03,.03,q.y);vec3 cc=mix(mix(sh,hi,.35+.35*clamp(q.z,0.,1.)),hi*1.12,t);cc=mix(cc,low,i==0?.3:.08);c=mix(c,cc*(ni>.5?.16:1.),a);}
+  if(ni>.5){float t=h3(floor(v*230.));c+=step(.9975,t)*.9;}}
+ else if(v.y>.015){vec2 p=v.xz/(v.y+.16);float n=fbm(vec3(p*1.5+uTime*.006,1.))*.75+vn(vec3(p*9.,3.))*.09+vn(vec3(p*22.,5.))*.04;float a=smoothstep(1.-cl,1.1-cl*.86,n+.2)*smoothstep(.015,.13,v.y);float l=smoothstep(.3,.85,fbm(vec3(p*1.5+sun.xz*.0004,1.)));vec3 cc=mix(vec3(1.08),mix(low,top,.3),smoothstep(.35,.75,l)*.6);cc=mix(cc,sc,.18);c=mix(c,cc*(ni>.5?.09:1.),a*.88);
   if(ni>.5){float t=h3(floor(v*230.));c+=step(.9975,t)*(1.-a)*.9;}}
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>

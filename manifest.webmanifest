@@ -8,8 +8,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#2a2036",
- "theme_color": "#b93226",
+ "background_color": "#1d2b4f",
+ "theme_color": "#e2432b",
  "categories": [
   "games"
  ],

@@ -1,9 +1,9 @@
 /* ホーム画面に置いた時の余白 (ノッチと下のバー) */
-body{padding-bottom:env(safe-area-inset-bottom)}body:has(#panel section){background:#fff}
-header{padding-top:calc(7px + env(safe-area-inset-top))}
+body{padding-bottom:env(safe-area-inset-bottom)}body:has(#panel .base){background:#fffef9}body:has(#panel .foot){background:#e2432b}body:has(.mp){background:#2b87a6}body:has(.al){background:#24407a}body:has(.sh),body:has(.end){background:#ffc83a}body:has(.end.ng){background:#a9cfdc}body:has(.st){background:#cde7f0}
+header{padding-top:calc(10px + env(safe-area-inset-top))}
 #panel section{max-height:calc(100% - env(safe-area-inset-top))}
-.hb{top:calc(12px + env(safe-area-inset-top))}main:has(#home:not([hidden])) #msg{top:calc(70px + env(safe-area-inset-top))}
+#panel .ttl{padding-top:env(safe-area-inset-top)}#panel .full{height:calc(100% - env(safe-area-inset-top))}body:has(#inst button) .ttl{padding-top:calc(54px + env(safe-area-inset-top))!important}.hb{top:calc(12px + env(safe-area-inset-top))}main:has(#home:not([hidden])) #msg{top:calc(70px + env(safe-area-inset-top))}
 #inst{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9;display:none;gap:8px;max-width:536px;margin:auto}
-body:has(#start) #inst{display:flex}#inst button{box-shadow:0 3px 0 #0004;font-size:15px}#inst .main{flex:1}
-#how{position:fixed;inset:0;z-index:10;background:#2a2036d9;display:flex;align-items:center;justify-content:center;padding:18px}
-#how section{background:#fff;border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y}#how h2{font:400 22px/1.3 "Mochiy Pop One",sans-serif;color:var(--red);margin:0 0 10px;text-align:center}#how ol{padding-left:1.4em;margin:0 0 14px}#how li{margin-bottom:8px}#how img{display:block;width:84px;height:84px;border-radius:19px;margin:0 auto 10px}
+body:has(#start) #inst{display:flex}#inst button{border:2.5px solid var(--ink);font-size:15px}#inst .main{flex:1}
+#how{position:fixed;inset:0;z-index:10;background:#1d2b4fd9;display:flex;align-items:center;justify-content:center;padding:18px}
+#how section{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y}#how h2{font:900 23px/1.3 var(--b);color:var(--red);margin:0 0 10px;text-align:center}#how ol{padding-left:1.4em;margin:0 0 14px}#how li{margin-bottom:8px}#how img{display:block;width:84px;height:84px;border-radius:19px;margin:0 auto 10px}
