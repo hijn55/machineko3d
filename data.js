@@ -379,6 +379,50 @@ const FARE={東京都:0};for(const l of `埼玉県 120 千葉県 150 神奈川�
 福岡県 920 北海道 940 佐賀県 960 大分県 980 長崎県 1000 熊本県 1020 宮崎県 1060 鹿児島県 1100 沖縄県 1200
 ソウル 1400 北京 1600 シンガポール 1800 バンコク 1900 シドニー 2100 ロンドン 2300 アムステルダム 2300 パリ 2400 ピサ 2500 ローマ 2500 サンフランシスコ 2600 ニューヨーク 2800 バルセロナ 2800 アテネ 2900 イスタンブール 3000 モスクワ 3000 アグラ 3100 ドバイ 3200 カイロ 3300 リオデジャネイロ 3600`.split('\n')){const v=l.split(' ');for(let i=0;i<v.length;i+=2)FARE[v[i]]=+v[i+1]}
 for(const p of PLACES)p.fare=FARE[p.n];
+// となりの県。クリアした県のとなりだけ、切符を買える。海外は日本を全部クリアしてから
+const ADJ={};for(const l of `北海道 青森県
+青森県 秋田県 岩手県
+岩手県 秋田県 宮城県
+秋田県 山形県 宮城県
+宮城県 山形県 福島県
+山形県 福島県 新潟県
+福島県 茨城県 栃木県 群馬県 新潟県
+茨城県 栃木県 埼玉県 千葉県
+栃木県 群馬県 埼玉県
+群馬県 埼玉県 新潟県 長野県
+埼玉県 千葉県 東京都 山梨県 長野県
+千葉県 東京都
+東京都 神奈川県 山梨県
+神奈川県 山梨県 静岡県
+新潟県 長野県 富山県
+富山県 石川県 長野県 岐阜県
+石川県 福井県 岐阜県
+福井県 岐阜県 滋賀県 京都府
+山梨県 長野県 静岡県
+長野県 岐阜県 静岡県 愛知県
+岐阜県 愛知県 三重県 滋賀県
+静岡県 愛知県
+愛知県 三重県
+三重県 滋賀県 京都府 奈良県 和歌山県
+滋賀県 京都府
+京都府 大阪府 兵庫県 奈良県
+大阪府 兵庫県 奈良県 和歌山県
+兵庫県 鳥取県 岡山県 徳島県
+奈良県 和歌山県
+鳥取県 島根県 岡山県 広島県
+島根県 広島県 山口県
+岡山県 広島県 香川県
+広島県 山口県 愛媛県
+山口県 福岡県
+徳島県 香川県 愛媛県 高知県
+香川県 愛媛県
+愛媛県 高知県
+福岡県 佐賀県 熊本県 大分県
+佐賀県 長崎県
+熊本県 大分県 宮崎県 鹿児島県
+大分県 宮崎県
+宮崎県 鹿児島県
+鹿児島県 沖縄県`.split('\n')){const[a,...b]=l.split(' ');for(const q of b){(ADJ[a]??=[]).push(q);(ADJ[q]??=[]).push(a)}}
 const TRIP=OLDTRIP.slice().sort((a,b)=>PLACES[a].fare-PLACES[b].fare);
 TRIP.forEach((i,n)=>{const p=PLACES[i];p.no=n+1;p.dif=1+Math.floor(n*9/TRIP.length)});
 const OLDWORLD='ソウル 北京 シンガポール シドニー ロンドン アムステルダム パリ ピサ ローマ サンフランシスコ ニューヨーク リオデジャネイロ バルセロナ アテネ イスタンブール モスクワ カイロ ドバイ アグラ バンコク'.split(' ').map(n=>PLACES.findIndex(p=>p.n===n)),WORLD=OLDWORLD.slice().sort((a,b)=>PLACES[a].fare-PLACES[b].fare);
@@ -386,20 +430,20 @@ WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
 const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
-const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[100,200],[130,260],[180,350],[230,450],[300,580],[360,700]];
-for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=24}
+const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[240,420],[260,460],[350,600],[380,680],[650,1050],[850,1400]];
+for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=28}
 const rareW=(p,r)=>RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
 const STMAX=10,STATS=[
- {n:'足の速さ',s:'走る速さ',v:l=>`+${l*4}%`},
+ {off:1},
  {n:'つかまえる力',s:'網と罠の確率',v:l=>`+${l}`},
  {n:'しのび足',s:'猫に気づかれにくい',v:l=>`${l?'-':''}${l*4}%`},
- {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(6+l*1.2).toFixed(1)}秒`},
+ {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(8+l*1.4).toFixed(1)}秒`},
  {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
  {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`},
  {n:'育てる力',s:'育てられる物と、畑・いけすの数が増える',v:l=>`${l}`},
  {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
-const LVMAX=STATS.length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
+const LVMAX=STATS.filter(s=>!s.off).length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
 const medalFor=(p,score,dex)=>score>=p.sv?(dex[p.cat.i]?3:2):score>=p.bz?1:0;

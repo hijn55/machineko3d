@@ -1,8 +1,8 @@
 // 街の配置データだけを作る (絵は view3d.js)。x は東、y は南
-const BW=400,BH=200,RD=100,COLS=6,ROWS=8,W=RD+COLS*(BW+RD),H=RD+ROWS*(BH+RD);
+const BW=400,BH=200,RD=130,COLS=6,ROWS=8,W=RD+COLS*(BW+RD),H=RD+ROWS*(BH+RD);
 const rr=(l,h)=>l+Math.random()*(h-l),ri=(l,h)=>Math.floor(rr(l,h+1)),pick=v=>v[Math.floor(Math.random()*v.length)],ch=p=>Math.random()<p;
 const mix=v=>{v=[...v];for(let i=v.length;i-->1;){const j=ri(0,i);[v[i],v[j]]=[v[j],v[i]]}return v};
-const SOLID={tree:[14,12],vend:[36,24],plant:[74,18],bins:[54,22],box:[36,24],post:[26,20],bench:[70,20],lamp:[10,10],pole:[10,10],parked:[114,46],shrine:[170,66],fountain:[108,56],phone:[24,24],hydrant:[12,12],stall:[78,40],hay:[40,30],scare:[10,10],shed:[70,50],truck:[104,44],jizo:[40,18],wall:[96,10],crystal:[46,26],mush:[24,16],ship:[84,60],rock2:[52,28],crater:[70,40]};
+const SOLID={tree:[14,12],vend:[36,24],plant:[74,18],bins:[54,22],box:[36,24],post:[26,20],bench:[70,20],lamp:[10,10],pole:[10,10],parked:[92,38],shrine:[170,66],fountain:[108,56],phone:[24,24],hydrant:[12,12],stall:[78,40],hay:[40,30],scare:[10,10],shed:[70,50],truck:[104,44],jizo:[40,18],wall:[96,10],crystal:[46,26],mush:[24,16],ship:[84,60],rock2:[52,28],crater:[70,40]};
 // 名所の当たり判定 [左,上,幅,奥行] を名所の中心から
 const GATE=(x,w=16)=>[[-x-w/2,-8,w,16],[x-w/2,-8,w,16]];
 const LSOL={torii:GATE(72),senbon:[[-32,-70,8,140],[24,-70,8,140]],tsuzumi:GATE(66,34),redgate:GATE(66,20),arch:[[-150,-16,300,32]],susp:[[-160,-18,320,36]],tower:[[-62,-58,30,30],[32,-58,30,30],[-62,28,30,30],[32,28,30,30]],rocks:[[-80,-34,86,62],[34,-20,46,40]],dune:[],lantern:[[-60,-8,14,16],[-7,-8,14,16],[46,-8,14,16]],pyramid:[[-104,-74,208,148]],colosseum:[[-116,-70,232,140]],sands:[[-120,-34,240,68]],opera:[[-128,-54,256,108]],mosque:[[-112,-66,224,132]],taj:[[-112,-66,224,132]],castle:[[-92,-68,184,136]],parthenon:[[-104,-60,208,120]],onsen:[[-104,-44,208,88]],dino:[[-70,-26,130,52]]};
@@ -16,7 +16,7 @@ const HT={paris:[136,170],london:[100,136],ny:[136,202],bcn:[128,162],rome:[96,1
 const TOWERS={ny:.38,dubai:.5,sg:.32,syd:.25,seoul:.32,bj:.12,bkk:.18,london:.08,rio:.12,moscow:.05};
 function makeMap(S){
  const spots=[],objs=[],solids=[],people=[],cars=[],places=[],blocks=[],jp=!S.arch,area=S.area;
- const put=(t,x,y,o={})=>{objs.push({t,x,y,v:ri(0,3),...o});const s=SOLID[t];if(s)solids.push({x:x-s[0]/2,y:y-s[1],w:s[0],h:s[1]});if(t==='bench')for(const i of[-18,18])spots.push({x:x+i,y:y-9,h:19,gx:x+i,gy:y+13,k:t});if(t==='wall')for(const i of[-26,26])spots.push({x:x+i,y:y-5,h:27,gx:x+i,gy:y+13,k:t});if(t==='parked')spots.push({x:x+40,y:y-14,h:23,gx:x+40,gy:y+13,k:t});if(t==='carton')spots.push({x,y,h:1.5,gx:x,gy:y,k:t})};
+ const put=(t,x,y,o={})=>{objs.push({t,x,y,v:ri(0,3),...o});const s=SOLID[t];if(s)solids.push({x:x-s[0]/2,y:y-s[1],w:s[0],h:s[1]});if(t==='bench')for(const i of[-18,18])spots.push({x:x+i,y:y-9,h:19,gx:x+i,gy:y+13,k:t});if(t==='wall')for(const i of[-26,26])spots.push({x:x+i,y:y-5,h:27,gx:x+i,gy:y+13,k:t});if(t==='parked')spots.push({x:x+32,y:y-12,h:18.4,gx:x+32,gy:y+13,k:t});if(t==='carton')spots.push({x,y,h:1.5,gx:x,gy:y,k:t})};
  const kinds=mix(FILL[area].flatMap(([k,n])=>Array(n).fill(k)));
  const hb=4*COLS+2;kinds.splice(hb,0,'自宅','名所');
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)blocks.push({x:RD+c*(BW+RD),y:RD+r*(BH+RD),k:kinds[r*COLS+c]});
@@ -50,5 +50,5 @@ function makeMap(S){
  if(jp)for(const b of blocks)put('pole',b.x-12,b.y-8);
  for(const b of mix(blocks).slice(0,20)){if(['名所','田んぼ','畑'].includes(b.k))continue;const x=b.x+rr(20,BW-20),y=b.y+BH+13;if(!solids.some(s=>x+24>s.x&&x-24<s.x+s.w&&y+20>s.y&&y-20<s.y+s.h))put('carton',x,y)}
  const np=area==='rural'?10:18;for(const b of mix(blocks)){if(people.length>=np)break;if(['神社','自宅','名所','林'].includes(b.k))continue;const x=b.x+rr(10,BW-10),y=b.y+BH+16;if(solids.some(s=>x+16>s.x&&x-16<s.x+s.w&&y+12>s.y&&y-14<s.y+s.h))continue;people.push({x,y,dir:0,wait:0,k:{c:pick(['#a8453a','#3d6791','#5a7d5f','#6f5d86','#d8d3c8','#c08a3e']),p:pick(['#3a4458','#4f4650','#7d6a52']),h:pick(['#241d22','#543628','#aaa39c']),sk:pick(['#eec3a0','#d39e76','#9a6a48'])}});solids.push({x:x-9,y:y-8,w:18,h:14})}
- for(let r=1;r<ROWS;r++){if(area==='rural'&&r%3!==1)continue;const d=r%2?1:-1;for(const x of area==='city'?[0,W/2]:[0])cars.push({x:x+rr(0,W/2),y:r*(BH+RD)+(d>0?72:30),d,v:0,max:rr(80,120),c:S.arch==='ny'&&ch(.6)?6:ri(0,5),honk:0,wait:0})}
+ for(let r=1;r<ROWS;r++){if(area==='rural'&&r%3!==1)continue;const d=r%2?1:-1;for(const x of area==='city'?[0,W/2]:[0])cars.push({x:x+rr(0,W/2),y:r*(BH+RD)+RD/2+(d>0?24:-20),d,v:0,max:rr(80,120),c:S.arch==='ny'&&ch(.6)?6:ri(0,5),honk:0,wait:0})}
  return{spots,objs,solids,people,cars,places,blocks,home}}
