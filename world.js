@@ -30,7 +30,7 @@ const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L){i
 // 罠が閉まる。確率で逃げられる
 const spring=(w,z,c)=>{z.done=0;if(Math.random()<Math.min(.95,z.p*c.q.hit*1.05)){off(c);c.x=z.x;c.y=z.y;z.cat=c;take(w,c,true)}else{w.combo=0;off(c);c.goal=null;c.wary++;c.aware=1;flee(w,c);c.mode='flee';c.t=c.q.run+.5;c.think=.2;w.ev.push(['slipped',c,z])}};
 // ---- 網。バーの真ん中で止めるほど広くひらく。形はいつも丸。真ん中から離れると、ひらかずに失敗
-const OPEN=.2,GOLDEN=.05,openAt=v=>{const k=Math.abs(v-.5);return k>OPEN?{z:'fail',r:0,q:0,c:'#8d8794',n:'失敗'}:k<=GOLDEN?{z:'big',r:48,q:1.35,c:'#f2b417',n:'最大！'}:{z:'round',r:42-22*(k-GOLDEN)/(OPEN-GOLDEN),q:1.1,c:'#46a83c',n:'せまい'}};
+const OPEN=.2,GOLDEN=.05,openAt=(v,G=GOLDEN)=>{const k=Math.abs(v-.5);return k>OPEN?{z:'fail',r:0,q:0,c:'#8d8794',n:'失敗'}:k<=G?{z:'big',r:48,q:1.35,c:'#f2b417',n:'最大！'}:{z:'round',r:42-22*(k-G)/(OPEN-G),q:1.1,c:'#46a83c',n:'せまい'}};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),sweep=w=>1.6-.05*(w.S.dif||1),barAt=w=>{const u=(w.st.t/sweep(w))%2;return u<1?u:2-u};
 const busyCat=c=>c.mode==='net'||c.mode==='held'||c.gone;
 const behind=(w,c)=>Math.abs(wrap(Math.atan2(w.p.x-c.x,w.p.y-c.y)-c.face))>1.75;
@@ -42,7 +42,7 @@ const wallAt=(m,x,y)=>x<14||y<20||x>W-14||y>H-8||m.solids.some(s=>s.w*s.h>6500&&
 // 正面にいる猫をねらう
 const aimAt=w=>{const p=w.p;let b=null,B=1e9;for(const c of w.cats){if(busyCat(c))continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d>w.h.net+48)continue;const a=Math.abs(wrap(Math.atan2(c.x-p.x,c.y-p.y)-(p.a||0)));if(a>(w.st?.75:1.3)&&d>26)continue;const s=d+a*60-(c===w.aim?20:0);if(s<B&&(d<34||airy(w.m,p.x,p.y,c.x,c.y))){B=s;b=c}}w.aim=b};
 // 網が落ちる場所と形。向きは猫のほうへ少しだけ寄る
-const plan=(w,v)=>{const p=w.p,s=openAt(v),c=w.aim,far=w.h.net;let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z:s.z,q:s.q,l:s.r||10,w:s.r||10}};
+const plan=(w,v)=>{const p=w.p,s=openAt(v,w.h.gold),c=w.aim,far=w.h.net;let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z:s.z,q:s.q,l:s.r||10,w:s.r||10}};
 const under=(n,c)=>{if(n.z==='fail')return false;const dx=c.x-n.x,dy=c.y-n.y,f=dx*Math.sin(n.a)+dy*Math.cos(n.a),s=dx*Math.cos(n.a)-dy*Math.sin(n.a);return(f/(n.l+7))**2+(s/(n.w+7))**2<1};
 const stance=w=>{if(w.net||w.wait>0||w.st)return false;w.st={t:0};return true};
 function cast(w){if(!w.st||w.net)return false;const p=w.p,n=plan(w,barAt(w));w.st=null;w.net={...n,x0:p.x,y0:p.y,t:0,T:.28,gear:w.gear,cs:[],back:new Set(w.cats.filter(c=>unseen(w,c)))};p.a=n.a;

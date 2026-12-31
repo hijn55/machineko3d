@@ -158,7 +158,8 @@ const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
  {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ用意。気づかれにくい',sp:176,net:72,free:{bait:5,box:1},calm:.74},
- {id:'bear',n:'熊',s:'あみが遠くまで届く。罠も毎回3つ用意',sp:178,net:96,free:{bait:2,box:3},calm:1.12}];
+ {id:'bear',n:'熊',s:'あみが遠くまで届く。罠も毎回3つ用意',sp:178,net:96,free:{bait:2,box:3},calm:1.12},
+ {id:'tama',n:'凄腕捕獲士たま',s:'あみの達人。バーの金色が2倍広い',sp:190,net:76,free:{bait:2,box:1},calm:.95,gold:.1}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
  city:{lv:1,n:'都会',d:'猫はゆっくり。建物が多く、見失いやすい',sp:.8},
