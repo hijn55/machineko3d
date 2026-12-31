@@ -134,45 +134,42 @@ const CATS=`茶トラ|1|tabby|d98a45|a85a20|f6e3cb|9a8a35|
 長靴の黒猫|1|socks|3a343e|221d26|ffffff|d9b83a|
 サビ白|1|calico|f6efe2|4a3428|ffffff|b0943a|
 灰トラの長毛|2|tabby|9a9ca2|4a4c54|ecebe8|8fae4a|L`.split('\n').map((l,i)=>{const[n,r,pat,b,d,w,e,o]=l.split('|'),h=c=>'#'+c.slice(0,6);return{i,n,r:+r,pat,b:h(b),d:h(d),w:h(w),e:h(e),o:o||''}});
-//  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ 煮干しやまたたびにつられる率 網と罠の確率にかける倍率
+//  点 逃げ足 見える距離 逃げ続ける秒 息切れ秒 出やすさ えさにつられる率 網と罠の確率にかける倍率
 const RARE=[0,
- {pt:10,v:176,see:92,run:2.2,rest:1.6,w:24,lure:1,hit:1.25},
- {pt:15,v:184,see:98,run:2.3,rest:1.5,w:19,lure:0.95,hit:1.13},
- {pt:20,v:192,see:105,run:2.4,rest:1.5,w:15,lure:0.9,hit:1},
- {pt:30,v:200,see:112,run:2.5,rest:1.4,w:12,lure:0.82,hit:0.84},
- {pt:40,v:208,see:120,run:2.6,rest:1.4,w:10,lure:0.74,hit:0.67},
- {pt:60,v:217,see:128,run:2.7,rest:1.3,w:8,lure:0.66,hit:0.55},
- {pt:80,v:226,see:137,run:2.8,rest:1.2,w:5,lure:0.58,hit:0.44},
- {pt:110,v:236,see:146,run:2.9,rest:1.1,w:3.5,lure:0.5,hit:0.35},
- {pt:150,v:246,see:155,run:3.0,rest:1.0,w:2.5,lure:0.42,hit:0.27},
- {pt:200,v:256,see:164,run:3.2,rest:0.9,w:1,lure:0.35,hit:0.2},
+ {pt:10,v:176,see:92,run:2.2,rest:1.6,w:30,lure:1,hit:1.25},
+ {pt:15,v:184,see:98,run:2.3,rest:1.5,w:23,lure:0.95,hit:1.13},
+ {pt:20,v:192,see:105,run:2.4,rest:1.5,w:16,lure:0.9,hit:1},
+ {pt:30,v:200,see:112,run:2.5,rest:1.4,w:11,lure:0.82,hit:0.84},
+ {pt:40,v:208,see:120,run:2.6,rest:1.4,w:7,lure:0.74,hit:0.67},
+ {pt:60,v:217,see:128,run:2.7,rest:1.3,w:4,lure:0.66,hit:0.55},
+ {pt:80,v:226,see:137,run:2.8,rest:1.2,w:2,lure:0.58,hit:0.44},
+ {pt:110,v:236,see:146,run:2.9,rest:1.1,w:1,lure:0.5,hit:0.35},
+ {pt:150,v:246,see:155,run:3.0,rest:1.0,w:0.5,lure:0.42,hit:0.27},
+ {pt:200,v:256,see:164,run:3.2,rest:0.9,w:0.2,lure:0.35,hit:0.2},
  {pt:200,v:256,see:150,run:3.0,rest:1.1,w:0,lure:0.4,hit:0.31}];
 const GOLD=CATS.find(c=>c.r===6);
 // もとの5段階を10段階へ割りふる。11 はゴールデン猫だけ
 CATS.forEach((c,i)=>{c.gold=c===GOLD;c.r=c.gold?11:[0,1+i%2,3+i%2,5+i%2,7,8][c.r]});
 // ---- お店の品。右にいくほど高くて良い。範囲は 1m=20
-// like は、とくに引きよせる猫。zz は食べたり使ったりした猫がうとうとする品
+// like は、とくに引きよせる猫
+// up は、範囲の中の猫に網を投げた時の、つかまえる確率の倍率
 const M=20,LURES={
- bait:{n:'煮干し',m:10,price:30,add:0,eat:6,s:'10m先の猫まで寄ってくる',like:c=>kindOf(c.k)==='norm'},
- food:{n:'キャットフード',m:15,price:70,add:.15,eat:9,s:'くいしんぼうの猫が大好き',like:c=>c.tr==='food'},
- toy:{n:'猫じゃらし',m:12,add:.1,eat:12,s:'やんちゃな猫が夢中になる',like:c=>c.tr==='play'},
- can:{n:'高級猫缶',m:15,price:160,add:.2,eat:10,s:'警戒心の強い猫も寄ってくる',like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
- mata:{n:'マタタビ',m:20,add:.3,eat:3,zz:8,s:'20m先まで。うとうとする'},
- bed:{n:'ふかふかベッド',m:12,add:.15,eat:3,zz:14,s:'のんびり屋がぐっすり眠る',like:c=>c.tr==='lazy'},
- fish:{n:'極上の魚',m:18,add:.25,eat:11,s:'★5以上の珍しい猫が好き',like:c=>c.k.r>4},
- gfish:{n:'幻の黄金魚',m:28,add:.45,eat:14,s:'伝説級やご当地の猫が好き',like:c=>c.k.r>7||!!c.k.loc},
- bell:{n:'幸運の鈴',m:0,bell:90,s:'90秒間、珍しい猫が出やすい'}};
-const TRAPS={box:{n:'ダンボール',p:.4,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.65,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.8,price:240,r:240,s:'近くを通っただけで作動'}};
+ bait:{n:'煮干し',m:10,price:40,add:0,eat:6,up:1.15,like:c=>kindOf(c.k)==='norm'},
+ food:{n:'ネコ缶',m:15,price:120,add:.15,eat:9,up:1.3,like:c=>c.tr==='food'},
+ can:{n:'高級ネコ缶',m:20,price:320,add:.3,eat:12,up:1.45,like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
+ gcan:{n:'幻のネコ缶',m:28,add:.5,eat:15,up:1.7,like:c=>c.k.r>7||!!c.k.loc}};
+for(const o of Object.values(LURES))o.s=`${o.m}m先の猫が集まる<br>捕獲率${o.up}倍`;
+const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近くを通っただけで作動'}};
 const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。off はなくした網（番号は記録のために残す）
- {n:'普通のあみ',sn:'普通のあみ',p:.2,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
- {n:'大型網',sn:'大型網',p:.29,price:200,use:5,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52'},
+ {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
+ {n:'大型網',sn:'大型網',p:.2,price:150,use:3,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52'},
  {off:1,n:'強化網',back:80},
- {n:'透明網',sn:'透明網',p:.42,use:5,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
+ {n:'透明網',sn:'透明網',p:.25,use:3,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
- {n:'黄金網',sn:'黄金網',p:.5,use:2,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
+ {n:'黄金網',sn:'黄金網',p:.35,use:2,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
  {off:1,n:'虹色網',back:120},
  {off:1,n:'ダイヤモンド網',back:150},
- {n:'神秘の網',sn:'神秘の網',p:.95,use:1,keep:.05,kd:'all',st:5,sz:5,fs:5,c:'#18b89a',s:'5%で消えない'}],ROCKET={n:'ロケットランチャー網',p:.9,price:3000,use:3};// ロケットは撃てる数
+ {n:'神秘の網',sn:'神秘の網',p:.5,use:1,keep:.05,kd:'all',st:5,sz:5,fs:5,c:'#18b89a',s:'5%で消えない'}],ROCKET={n:'ロケットランチャー網',p:.9,price:3000,use:3};// ロケットは撃てる数
 const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
  {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
@@ -430,9 +427,9 @@ WORLD.forEach((i,n)=>{const p=PLACES[i];p.wno=n+1;p.dif=8+Math.round(n*2/19)});
 // 猫の数も目標の点もどこでも同じ。先へ進むほど猫が速く、敏感になる
 const GOAL12=[350,650],GOAL11=[500,900],GOAL10={city:[200,400],town:[300,600],rural:[350,700],world:[400,800],worldx:[450,900],anc:[1e9,1e9]};// GOAL10 は前の版の目標点
 // レア猫の出やすさ rk 0-5。東京は野良ばかり。遠いほど、田舎ほど多い
-const RKN=['野良ばかり','少なめ','ふつう','やや多い','多い','とても多い'],RKF=[.58,.74,.86,.97,1.08,1.18],RKG=[[210,370],[240,420],[310,530],[360,620],[470,800],[650,1100]];
+const RKN=['野良ばかり','ほとんどいない','まれに出る','少し出る','ときどき出る','やや多い'],RKF=[.6,.72,.82,.9,.98,1.06],RKG=[[150,280],[170,310],[200,360],[260,460],[300,540],[380,680]];
 for(const p of PLACES){p.rk=!p.fare?0:p.arch?(p.area==='worldx'?5:4):Math.max(1,Math.min(4,Math.round(p.dif/2.6+(p.area==='rural'?1:p.area==='city'?-.4:0))));[p.bz,p.sv]=RKG[p.rk];p.sp=(.82+.034*p.dif)*({city:.94,rural:1.06}[p.area]||1);p.eye=.82+.036*p.dif;p.cats=28}
-const ancW=k=>k.r>9?1:k.r>8?2:3,rareW=(p,r)=>p.anc?p.nat.reduce((a,k)=>a+(k.r===r?ancW(k):0),0):RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
+const ancW=k=>k.r>9?1:k.r>8?3:6,rareW=(p,r)=>p.anc?p.nat.reduce((a,k)=>a+(k.r===r?ancW(k):0),0):RARE[r].w*(RKF[p.rk??2])**(r-1),rareP=(p,r)=>{let s=0;for(let i=1;i<11;i++)s+=rareW(p,i);return rareW(p,r)/s*100};
 // ---- 主人公の成長。レベルが1つ上がるごとに1ポイント。5人とも同じ経験値で、ふり分けは1人ずつ
 const STMAX=10,STATS=[
  {off:1},
@@ -441,7 +438,7 @@ const STMAX=10,STATS=[
  {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(8+l*1.4).toFixed(1)}秒`},
  {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
  {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`},
- {n:'育てる力',s:'育てられる物と、畑・いけすの数が増える',v:l=>`${l}`},
+ {n:'育てる力',s:'育てられる物と、畑の数が増える',v:l=>`${l}`},
  {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
 const LVMAX=STATS.filter(s=>!s.off).length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
@@ -668,24 +665,26 @@ const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?
 const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
 // ---- 育てる物。t は遊ぶ回数、y は実る数、lv は必要な「育てる力」
 const CROPS={
- fry:{n:'稚魚',o:'魚',tank:1,t:1,y:3,lv:0,c:'#7fb2cc'},
- herb:{n:'マタタビのタネ',o:'マタタビの枝',t:1,y:2,lv:1,c:'#6fae4c'},
- iron:{n:'鉄のタネ',o:'鉄',t:1,y:2,lv:1,c:'#7d8894'},
- silk:{n:'絹のタネ',o:'絹糸',t:2,y:2,lv:2,c:'#e9dcc4'},
- heavy:{n:'重力のタネ',o:'重力石',t:2,y:2,lv:4,c:'#7d4fc4'},
- gold:{n:'金のタネ',o:'金鉱石',t:2,y:2,lv:5,c:'#e0a010'},
- rain:{n:'虹のタネ',o:'虹の糸',t:3,y:2,lv:6,c:'#e0559a'},
- gfry:{n:'黄金の稚魚',o:'黄金の魚',tank:1,t:3,y:1,lv:7,c:'#f0b020'},
- dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:3,y:2,lv:8,c:'#4cc4ec'},
- star:{n:'星のタネ',o:'星のかけら',t:4,y:2,lv:10,c:'#18b89a'}},CK=Object.keys(CROPS);
-const BEDS=[0,0,2,4,6,8],TANKS=[0,3,6],bedN=l=>BEDS.filter(x=>x<=l).length,tankN=l=>TANKS.filter(x=>x<=l).length;
+ fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,lv:0,c:'#7fb2cc'},
+ iron:{n:'鉄のタネ',o:'鉄',t:3,y:2,lv:1,c:'#7d8894'},
+ silk:{n:'絹のタネ',o:'絹糸',t:4,y:1,lv:2,c:'#e9dcc4'},
+ heavy:{n:'重力のタネ',o:'重力石',t:4,y:1,lv:4,c:'#7d4fc4'},
+ gold:{n:'金のタネ',o:'金鉱石',t:5,y:1,lv:5,c:'#e0a010'},
+ rain:{n:'虹のタネ',o:'虹の糸',t:6,y:1,lv:6,c:'#e0559a'},
+ gfry:{n:'黄金の稚魚',o:'黄金の魚',tank:3,t:6,y:1,lv:7,c:'#f0b020'},
+ dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:7,y:1,lv:8,c:'#4cc4ec'},
+ star:{n:'星のタネ',o:'星のかけら',t:8,y:1,lv:10,c:'#18b89a'}},CK=Object.keys(CROPS);
+const BEDS=[0,0,2,4,6,8],bedN=l=>BEDS.filter(x=>x<=l).length;
+// ---- いけすと作業台のグレードアップ。[値段, できるようになること]。いけすの品の tank と、作る物の w が必要な段
+const GRADE={tank:{n:'いけす',l:[[0,'1面'],[800,'いけすが2面になる'],[3000,'黄金の稚魚を放せる'],[8000,'いけすが3面になる']]},
+ work:{n:'作業台',l:[[0,''],[1000,'大型網と高級ネコ缶が作れる'],[3500,'透明網が作れる'],[8000,'黄金網と幻のネコ缶が作れる'],[15000,'神秘の網が作れる']]}},TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
 // ---- 加工。o は品、net は網の番号、lv は必要な「加工する力」
 const RECIPES=[
- {o:'bait',n:3,m:{fry:1},lv:0},{o:'mata',n:2,m:{herb:1},lv:1},{o:'toy',n:2,m:{silk:1},lv:1},{o:'can',n:2,m:{fry:2},lv:2},{o:'bed',n:2,m:{silk:2},lv:3},{o:'fish',n:1,m:{fry:3},lv:4},{o:'gfish',n:1,m:{gfry:1},lv:7},
- {net:1,m:{iron:2},lv:2},{net:3,m:{silk:2},lv:3},{net:5,m:{gold:2,heavy:1},lv:5},{net:8,m:{star:1,dia:1,rain:1},lv:10}];
+ {o:'bait',n:2,m:{fry:1},lv:0,w:1},{o:'food',n:1,m:{fry:2},lv:1,w:1},{o:'can',n:1,m:{fry:4},lv:3,w:2},{o:'gcan',n:1,m:{gfry:1,fry:2},lv:7,w:4},
+ {net:1,m:{iron:3},lv:2,w:2},{net:3,m:{silk:3},lv:4,w:3},{net:5,m:{gold:3,heavy:2},lv:6,w:4},{net:8,m:{star:2,dia:1,rain:1},lv:10,w:5}];
 // ---- 猫が持っている物。体質と珍しさで変わる
-const HOLD={norm:['fry','fry','herb'],big:['iron','iron','fry'],strong:['iron','heavy'],wary:['silk'],fast:['heavy','silk','herb'],rare:['gold','gold','gfry'],odd:['rain','silk','herb']};
-const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':x<.75?'bell':'dia';if(x<.015+.008*k.r)return'bell';if(R()>.32+.04*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
+const HOLD={norm:['fry','fry','iron'],big:['iron','iron','fry'],strong:['iron','heavy'],wary:['silk'],fast:['heavy','silk'],rare:['gold','gold','gfry'],odd:['rain','silk']};
+const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':'dia';if(R()>.25+.03*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
 // ---- 神秘の星。1回あそぶと 1% で切符が出る。切符1枚で1回だけ行ける。激レアの猫しかいない
 TODS.push({n:'星空',top:'#1c1250',low:'#b877d8',sun:'#ffe4ff',si:1.5,hs:'#c0b0ff',hg:'#8a68a8',hi:.95,dir:[-300,380,250],ex:1.05});
 const STARP=.01,STAR={n:'神秘の星',star:1,lm:'starc',ln:'星の結晶',shops:['星','月','空','光'],bg:'star',style:'star',g:'夜空のむこう',area:'star',A:AREAS.world,rk:5,dif:10,fare:2000,bz:0,sv:Infinity,sp:.92,eye:.72,luck:2.6,cats:34,cat:null};
@@ -841,11 +840,11 @@ for(const l of `プロアイルルス|6|spot|a88a62|5a4228|e8d8b8|b0a03a|RSL|.92
 ヨーロッパジャガー|8|jaguar|a89070|33281e|ece0c8|b0a84a|RL|1.56|tsuri|w|b|1.12|森にいた、大きなジャガーの仲間`.split('\n')){const[n,r,pat,b,d,w,e,o,z,...f]=l.split('|');LOOKS[n]=f;CATS.push({i:CATS.length,n,r:+r,pat,b:'#'+b,d:'#'+d,w:'#'+w,e:'#'+e,o,z:+z,wild:true,old:1,memo:f[4]})}
 
 // ---- 古代。世界の街を全部クリアすると、古い時代から順に行ける。そこには古代のネコ科しかいない
-const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|2.2|1600|2500|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
-牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.7|1400|2400|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
-火の山|約200万年前|火山と狩人|volc|小さな火山|volcano|1|1.6|1400|2500|5000|ジャイアントチーター|メガンテレオン,ディノフェリス,シヴァパンテラ,バリンゴライオン,リゾスミロドン
-タールの谷|約3万年前|剣歯虎の王国|bones|大きな化石|hill|2|1.6|1400|2500|5500|スミロドン・ポピュレーター|スミロドン・グラキリス,スミロドン・ファタリス,クセノスミルス,ミラキノニクス,アメリカライオン
-氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.6|1500|2600|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
+const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|1.7|1000|1700|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
+牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.4|900|1600|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
+火の山|約200万年前|火山と狩人|volc|小さな火山|volcano|1|1.35|900|1600|5000|ジャイアントチーター|メガンテレオン,ディノフェリス,シヴァパンテラ,バリンゴライオン,リゾスミロドン
+タールの谷|約3万年前|剣歯虎の王国|bones|大きな化石|hill|2|1.35|900|1600|5500|スミロドン・ポピュレーター|スミロドン・グラキリス,スミロドン・ファタリス,クセノスミルス,ミラキノニクス,アメリカライオン
+氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.35|900|1700|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
 
 // ---- わが家のお世話。ごはんは街で1回あそぶたびに1匹1食へる。寝床と遊び場は、何匹分あるか
 const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,80],['ふかふか',10,180],['猫のおうち',30,480]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,80],['トンネル',10,180],['アスレチック',30,480]]}},CAP0=5,JOYOK=60;

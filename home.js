@@ -4,7 +4,7 @@ const YX=W/2,YY=H/2,YW=900,YH=620,YF=300,YL=320;
 const GROW=[[5,'木のベンチ'],[10,'キャットタワー'],[20,'池'],[35,'岩山'],[50,'こたつ'],[80,'噴水'],[120,'大きなタワー'],[180,'花だんと灯り'],[220,'金の猫の像'],[300,'お祭りの屋台'],[400,'金の猫の門']];
 const HEART=[0,3,8,16,28,45],heartLv=n=>{let l=0;while(l<5&&n>=HEART[l+1])l++;return l};
 const TKEY=Object.keys(TRAITS),homeTrait=k=>k.wild?['lazy','shy','play'][k.i%3]:TKEY[(k.i*7+3)%TKEY.length];
-const farmOf=s=>{const l=Math.max(0,...(s.up||[]).map(u=>u?.[6]||0));return{bed:BEDS.map((_,i)=>s.bed?.[i]||null),tank:TANKS.map((_,i)=>s.tank?.[i]||null),bn:bedN(l),tn:tankN(l)}};
+const farmOf=s=>{const l=Math.max(0,...(s.up||[]).map(u=>u?.[6]||0));return{bed:BEDS.map((_,i)=>s.bed?.[i]||null),tank:TANKS.map((_,i)=>s.tank?.[i]||null),bn:bedN(l),tn:tankN(gradeOf(s,'tank')),tl:gradeOf(s,'tank'),wl:gradeOf(s,'work')}};
 const nearFarm=w=>{let b=null,B=62;for(const o of w.m.objs)if(o.t==='bed'||o.t==='koi'||o.t==='work'||o.t==='nbed'||o.t==='nplay'){const d=Math.hypot(o.x-w.p.x,o.y-18-w.p.y);if(d<B){B=d;b=o.t}}return b};
 function homeMap(n,F,HS){
  const objs=[],solids=[],spots=[],put=(t,x,y,o={},s)=>{objs.push({t,x,y,v:(x*3+y|0)%4,...o});if(s)solids.push({x:x-s[0]/2,y:y-s[1],w:s[0],h:s[1]})},sp=(x,y,h,gx,gy,k)=>spots.push({x,y,h,gx,gy,k});
@@ -30,7 +30,7 @@ function homeMap(n,F,HS){
  // 寝床と遊び場。買った物が並ぶ（よい物から6つまで）
  for(const[t,k,y0]of[['nbed','bed',YY-140],['nplay','play',YY+70]]){const l=[2,1,0].flatMap(i=>Array(Math.min(6,HS?.[k][i]||0)).fill(i)).slice(0,6);l.forEach((i,j)=>{const x=L+68+j%3*94,y=y0+(j/3|0)*100;put(t,x,y,{k:i},[66,34]);for(const[a,b,h]of t==='nbed'?[[[0,-15,13]],[[0,-15,11]],[[-15,-2,6],[15,-2,6]]][i]:[[],[[0,-16,26]],[[-26,-22,62],[26,-22,48],[0,-7,34]]][i])sp(x+a,y+b,h,x+(a||0),y+14,'cushion')})}
  // 畑・いけす・作業台
- F.bed.forEach((c,i)=>put('bed',YX+505+i%3*84,YY-120+(i/3|0)*92,{c,on:i<F.bn},[70,44]));F.tank.forEach((c,i)=>put('koi',YX+505+i*84,YY+98,{c,on:i<F.tn},[70,46]));put('work',YX+590,YY+212,{},[92,38]);
+ F.bed.forEach((c,i)=>put('bed',YX+505+i%3*84,YY-120+(i/3|0)*92,{c,on:i<F.bn},[70,44]));F.tank.forEach((c,i)=>put('koi',YX+505+i*84,YY+98,{c,on:i<F.tn,l:F.tl},[70,46]));put('work',YX+590,YY+212,{l:F.wl},[92,38]);
  // 塀の外の家
  for(const[x,y,t,v]of[[L-150,T+60,'house',1],[L-170,YY+90,'house',2],[R+160,T+80,'house',0],[R+170,YY+130,'house',4],[YX+560,T-115,'house',0],[YX-300,T-110,'house',2],[YX+10,T-130,'house',1],[YX+290,T-105,'house',4]])objs.push({t,b:1,x,y,w:124,d:84,h:64,c:v,v});
  return{objs,solids,spots,people:[],cars:[],places:[],blocks:[],flat:2}}
