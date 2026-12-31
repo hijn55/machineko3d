@@ -31,10 +31,8 @@ const ahead=(w,l)=>{const p=w.p,a=p.a||0,ux=Math.sin(a),uy=Math.cos(a);let d=0;w
 const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L){if(w.bait)return false;w.bait={...ahead(w,110),t:L.eat+4,r:L.m*M,kind:t,add:L.add,eat:L.eat,id:'b'+ ++uid}}else w.traps.push({...ahead(w,30),r:Q.r,p:Q.p,kind:t,arm:.7,t:99,trap:1,id:++uid});w.bag[t]--;return true};
 // 罠が閉まる。確率で逃げられる
 const spring=(w,z,c)=>{z.done=0;if(Math.random()<Math.min(.95,z.p*c.q.hit*1.05)){off(c);c.x=z.x;c.y=z.y;z.cat=c;take(w,c,true)}else{w.combo=0;off(c);c.goal=null;c.wary++;c.aware=1;flee(w,c);c.mode='flee';c.t=c.q.run+.5;c.think=.2;w.ev.push(['slipped',c,z])}};
-// ---- 網。構えるとバーの印が左右に動く。止めた場所で、網の広さと形が決まる
-// l=前後の半分 w=左右の半分 q=つかまえやすさ
-const SHAPES={mini:{n:'しぼんだ網',l:15,w:15,q:.6,c:'#8d8794'},long:{n:'細長い網',l:54,w:17,q:1,c:'#2f86b8'},round:{n:'丸い網',l:27,w:27,q:1.1,c:'#46a83c'},big:{n:'特大の網',l:43,w:43,q:1.4,c:'#f2b417'},wide:{n:'横長の網',l:19,w:54,q:1,c:'#8a56b8'}};
-const ZONES=[[.1,'mini'],[.36,'long'],[.43,'round'],[.57,'big'],[.64,'round'],[.9,'wide'],[1,'mini']],zoneAt=v=>ZONES.find(z=>v<=z[0])[1];
+// ---- 網。バーの真ん中で止めるほど広くひらく。形はいつも丸。真ん中から離れると、ひらかずに失敗
+const OPEN=.2,GOLDEN=.05,openAt=v=>{const k=Math.abs(v-.5);return k>OPEN?{z:'fail',r:0,q:0,c:'#8d8794',n:'失敗'}:k<=GOLDEN?{z:'big',r:48,q:1.35,c:'#f2b417',n:'最大！'}:{z:'round',r:42-22*(k-GOLDEN)/(OPEN-GOLDEN),q:1.1,c:'#46a83c',n:'せまい'}};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),sweep=w=>1.6-.05*(w.S.dif||1),barAt=w=>{const u=(w.st.t/sweep(w))%2;return u<1?u:2-u};
 const busyCat=c=>c.mode==='net'||c.mode==='held'||c.gone;
 const behind=(w,c)=>Math.abs(wrap(Math.atan2(w.p.x-c.x,w.p.y-c.y)-c.face))>1.75;
@@ -46,17 +44,17 @@ const wallAt=(m,x,y)=>x<14||y<20||x>W-14||y>H-8||m.solids.some(s=>s.w*s.h>6500&&
 // 正面にいる猫をねらう
 const aimAt=w=>{const p=w.p;let b=null,B=1e9;for(const c of w.cats){if(busyCat(c))continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d>w.h.net+48)continue;const a=Math.abs(wrap(Math.atan2(c.x-p.x,c.y-p.y)-(p.a||0)));if(a>(w.st?.75:1.3)&&d>26)continue;const s=d+a*60-(c===w.aim?20:0);if(s<B&&(d<34||airy(w.m,p.x,p.y,c.x,c.y))){B=s;b=c}}w.aim=b};
 // 網が落ちる場所と形。向きは猫のほうへ少しだけ寄る
-const plan=(w,z)=>{const p=w.p,s=SHAPES[z],k=1,c=w.aim,far=w.h.net+(z==='long'?22:0);let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z,l:s.l*k,w:s.w*k}};
-const under=(n,c)=>{const dx=c.x-n.x,dy=c.y-n.y,f=dx*Math.sin(n.a)+dy*Math.cos(n.a),s=dx*Math.cos(n.a)-dy*Math.sin(n.a);return(f/(n.l+7))**2+(s/(n.w+7))**2<1};
+const plan=(w,v)=>{const p=w.p,s=openAt(v),c=w.aim,far=w.h.net;let a=p.a||0,d=w.h.net*.85;if(c){const e=wrap(Math.atan2(c.x-p.x,c.y-p.y)-a);if(Math.abs(e)<.5){a+=e*.6;d=Math.max(24,Math.min(far,Math.hypot(c.x-p.x,c.y-p.y)))}}const ux=Math.sin(a),uy=Math.cos(a);let l=0;while(l<d&&!wallAt(w.m,p.x+ux*(l+6),p.y+uy*(l+6)))l+=6;l=Math.min(l,d);return{x:p.x+ux*l,y:p.y+uy*l,a,z:s.z,q:s.q,l:s.r||10,w:s.r||10}};
+const under=(n,c)=>{if(n.z==='fail')return false;const dx=c.x-n.x,dy=c.y-n.y,f=dx*Math.sin(n.a)+dy*Math.cos(n.a),s=dx*Math.cos(n.a)-dy*Math.sin(n.a);return(f/(n.l+7))**2+(s/(n.w+7))**2<1};
 const stance=w=>{if(w.net||w.wait>0||w.st)return false;w.st={t:0};return true};
-function cast(w){if(!w.st||w.net)return false;const p=w.p,n=plan(w,zoneAt(barAt(w)));w.st=null;w.net={...n,x0:p.x,y0:p.y,t:0,T:.28,gear:w.gear,cs:[],back:new Set(w.cats.filter(c=>unseen(w,c)))};p.a=n.a;
+function cast(w){if(!w.st||w.net)return false;const p=w.p,n=plan(w,barAt(w));w.st=null;w.net={...n,x0:p.x,y0:p.y,t:0,T:.28,gear:w.gear,cs:[],back:new Set(w.cats.filter(c=>unseen(w,c)))};p.a=n.a;
  // 気づいている猫は、飛んでくる網をよけることがある
  for(const c of w.cats)if(!busyCat(c)&&under(n,c)){if((c.sees||c.aware>.4)&&!asleep(c)&&c.mode!=='flee'&&Math.random()<.08+.045*Math.min(10,c.k.r)){off(c);flee(w,c);let l=0;while(l<60&&!blocked(w.m,c.x+c.dx*(l+12),c.y+c.dy*(l+12)))l+=12;hop(c,c.x+c.dx*l,c.y+c.dy*l,0);c.mode='flee';c.aware=1;c.goal=null;c.t=c.q.run;c.think=.3;w.ev.push(['dodge',c])}else if(c.mode!=='flee')c.hold=.35}
  w.ev.push(['cast',n]);return true}
-const SHAKE=.42,FOV=1.2;
+const SHAKE=.42,FOV=.92;
 function netStep(w,dt){const n=w.net;if(!n)return;n.t+=dt;if(n.t<n.T)return;
- if(!n.land){n.land=1;const q=SHAPES[n.z].q;for(const c of w.cats)if(!busyCat(c)&&under(n,c)){const ok=Math.random()<chance(w,c,q);n.cs.push({c,ok,n:ok?(n.z==='big'||c.k.r<3?1:c.k.r>6?3:2):c.k.r>6?ri(1,2):1});off(c);c.hop=null;c.h=0;c.mode='net';c.goal=null}
-  if(n.cs.length)w.ev.push(['land',n.cs[0].c,n]);else{n.miss=1;for(const c of w.cats)if(!asleep(c)&&!busyCat(c)&&Math.hypot(c.x-n.x,c.y-n.y)<110)c.aware=Math.min(.95,c.aware+.4);w.ev.push(['miss',n])}return}
+ if(!n.land){n.land=1;const q=n.q;for(const c of w.cats)if(!busyCat(c)&&under(n,c)){const ok=Math.random()<chance(w,c,q);n.cs.push({c,ok,n:ok?(n.z==='big'||c.k.r<3?1:c.k.r>6?3:2):c.k.r>6?ri(1,2):1});off(c);c.hop=null;c.h=0;c.mode='net';c.goal=null}
+  if(n.cs.length)w.ev.push(['land',n.cs[0].c,n]);else{n.miss=1;for(const c of w.cats)if(!asleep(c)&&!busyCat(c)&&Math.hypot(c.x-n.x,c.y-n.y)<110)c.aware=Math.min(.9,c.aware+(n.z==='fail'?.15:.3));w.ev.push(['miss',n])}return}
  if(n.miss){if(n.t>n.T+.35){w.net=null;w.wait=.15}return}
  const k=Math.floor((n.t-n.T)/SHAKE),max=Math.max(...n.cs.map(e=>e.n));if(k>(n.k||0)&&k<max){n.k=k;w.ev.push(['shake',n.cs[0].c,k])}
  if(k<max)return;w.net=null;w.wait=.2;const got=n.cs.filter(e=>e.ok);n.got=got.length;
@@ -73,10 +71,10 @@ function track(w){const h=w.hunt,c=h.c,p=w.p,P=h.path;if(c.got){w.hunt=null;retu
  for(let i=P.length-1;i>=h.to;i--)if(Math.hypot(P[i][0]-p.x,P[i][1]-p.y)<44){h.from=i;h.to=Math.min(P.length-1,i+SEG);w.ev.push(['clue',c]);return}}
 function step(w,dt,inp){
  const{m,p}=w;for(const c of w.cats)if(c.hop&&(c.hop.t-=dt)<=0)c.hop=null;const mag=Math.min(1,Math.hypot(inp.x,inp.y));
- const sp=mag<.12?0:w.st?Math.min(1,mag*1.4)*58:mag<.55?76:w.h.sp;p.sp=sp;
- if(sp){const a=Math.atan2(inp.y,inp.x),ox=p.x,oy=p.y;walk(m,p,a,sp*dt);
-  for(const c of m.cars){const inC=(x,y)=>Math.abs(x-c.x)<66&&Math.abs(y-c.y)<29;if(inC(p.x,p.y)&&!inC(ox,oy)){const g=sp*.8*dt;if(!inC(p.x,oy)){p.y=oy;slide(m,p,(p.x<c.x?-1:1)*g,0,9)}else if(!inC(ox,p.y)){p.x=ox;slide(m,p,0,(p.y<c.y?-1:1)*g,9)}else{p.x=ox;p.y=oy}}}
-  p.ph+=sp*dt*.075;const l=w.trail[0];if(!l||Math.hypot(l.x-p.x,l.y-p.y)>4){w.trail.unshift({x:p.x,y:p.y});w.trail.length=Math.min(w.trail.length,200)}}else p.ph=0;
+ const sp=mag<.12?0:w.st?Math.min(1,mag*1.4)*58:mag<.74?46+mag*68:w.h.sp;p.sp=sp;if(sp)p.dir=Math.atan2(inp.y,inp.x);p.v=(p.v||0)+(sp-(p.v||0))*(1-Math.exp(-dt*(sp?11:16)));const go=p.v>6?p.v:0;
+ if(go&&p.dir!=null){const a=p.dir,ox=p.x,oy=p.y;walk(m,p,a,go*dt);
+  for(const c of m.cars){const inC=(x,y)=>Math.abs(x-c.x)<66&&Math.abs(y-c.y)<29;if(inC(p.x,p.y)&&!inC(ox,oy)){const g=go*.8*dt;if(!inC(p.x,oy)){p.y=oy;slide(m,p,(p.x<c.x?-1:1)*g,0,9)}else if(!inC(ox,p.y)){p.x=ox;slide(m,p,0,(p.y<c.y?-1:1)*g,9)}else{p.x=ox;p.y=oy}}}
+  p.ph+=go*dt*.085;const l=w.trail[0];if(!l||Math.hypot(l.x-p.x,l.y-p.y)>4){w.trail.unshift({x:p.x,y:p.y});w.trail.length=Math.min(w.trail.length,200)}}else p.ph=0;
  for(const c of m.cars){const ahead=(p.x-c.x)*c.d,stop=ahead>55&&ahead<135&&Math.abs(p.y-c.y)<30;c.v+=((stop?0:c.max)-c.v)*Math.min(1,dt*(stop?9:2));if(stop&&c.v<4)c.v=0;c.honk-=dt;if(stop&&c.honk<=0){c.honk=5;w.ev.push(['honk',c])}c.x+=c.v*c.d*dt;if(c.x>W+290)c.x=-290;if(c.x<-290)c.x=W+290}
  if(w.bait){w.bait.t-=dt;if(w.bait.t<=0)w.bait=null}
  for(const t of w.traps){t.arm-=dt;if(t.done!=null)t.done+=dt}w.traps=w.traps.filter(t=>!(t.done>1.6));
@@ -90,9 +88,9 @@ function step(w,dt,inp){
   if(c.gone&&(d>430||c.t<5&&d>240||c.t<.5)){c.got=true;if(w.aim===c)w.aim=null;w.cats.splice(w.cats.indexOf(c),1);if(c.k.loc)w.locAt=w.left-25;w.ev.push(['gone',c]);if(c.req&&!w.req.done){const n=spawn(w,c.k,300);if(n){n.req=1;w.req.c=n}}else spawn(w,rollKind(w),280);continue}
   // 気づきゲージ。前にいると見つかり、走ると足音でばれる。後ろからのしのび足なら気づかれない
   if(c.drow>0){c.drow-=dt;c.aware=0;c.t=Math.max(c.t,.2)}
-  else if(c.mode!=='flee'&&c.mode!=='tired'&&!c.gone){const E=w.h.calm*w.eye*Tr.see,run=sp>100,zz=asleep(c),eat=c.mode==='eat',R=Q.see*E*(run?1.7:sp?1.35:.9)*(eat?.45:1),HR=run?Q.see*E*(zz?.55:eat?.45:.95):0,da=wrap(Math.atan2(p.x-c.x,p.y-c.y)-c.face),see=!zz&&Math.abs(da)<FOV&&d<R&&(d<30||clear(m,c.x,c.y,p.x,p.y));c.seeR=zz?0:R;c.sees=see;
-   let g=0;if(see&&c.mode!=='come')g+=(.6+.075*Math.min(10,c.k.r))*(1.45-d/R)*(run?1.7:sp?1:c.k.r>6?.2:0);if(d<HR)g+=1.15*(1.25-d/HR);if(sp&&!zz&&d<56)g+=(.12+.05*Math.min(10,c.k.r))*(1.3-d/56);if(d<17&&sp)g+=1.2;
-   if(g>0){c.aware+=g*dt;if(c.aware>.4&&!c.sus){c.sus=1;w.ev.push(['notice',c])}}else{c.aware=Math.max(0,c.aware-.24*dt);if(c.aware<.15)c.sus=0}
+  else if(c.mode!=='flee'&&c.mode!=='tired'&&!c.gone){const E=w.h.calm*w.eye*Tr.see,run=sp>100,zz=asleep(c),eat=c.mode==='eat',R=Q.see*E*(run?1.35:sp?.8:.65)*(eat?.45:1),HR=run?Q.see*E*(zz?.4:eat?.35:.7):0,da=wrap(Math.atan2(p.x-c.x,p.y-c.y)-c.face),see=!zz&&Math.abs(da)<FOV&&d<R&&(d<30||clear(m,c.x,c.y,p.x,p.y));c.seeR=zz?0:R;c.sees=see;
+   let g=0;if(see&&c.mode!=='come')g+=(.42+.055*Math.min(10,c.k.r))*(1.45-d/R)*(run?1.7:sp?1:c.k.r>6?.2:0);if(d<HR)g+=1.15*(1.25-d/HR);if(sp&&!zz&&d<30)g+=(.1+.04*Math.min(10,c.k.r))*(1.3-d/30);if(d<13&&sp)g+=.8;
+   if(g>0){c.aware+=g*dt;if(c.aware>.4&&!c.sus){c.sus=1;w.ev.push(['notice',c])}}else{c.aware=Math.max(0,c.aware-.38*dt);if(c.aware<.15)c.sus=0}
    if(c.sus&&!zz){if(!eat)c.look=Math.atan2(p.x-c.x,p.y-c.y);if(c.mode==='walk'||c.mode==='play'){c.goal=null;c.mode='sit';c.pose='sit';c.t=1.6}if(c.mode==='sit')c.t=Math.max(c.t,.8)}
    if(c.aware>=1){off(c);c.goal=null;c.mode='flee';c.sus=0;c.t=Q.run*Tr.run;c.alert=.6;c.think=0;c.dx=(c.x-p.x)/(d||1);c.dy=(c.y-p.y)/(d||1);w.ev.push(['alert',c])}}
   // センサー網は、近くを通っただけで作動する
@@ -113,7 +111,7 @@ function step(w,dt,inp){
    for(let i=0;i<12;i++){const a=rr(0,7),l=rr(70,230),X=c.x+Math.cos(a)*l,Y=c.y+Math.sin(a)*l;if(clear(m,c.x,c.y,X,Y)){c.mode='walk';c.dx=Math.cos(a);c.dy=Math.sin(a);c.t=l/58/w.slow;break}}if(c.mode==='sit')c.t=.6}}
   else if(c.mode==='walk'){v=58;if(c.goal&&Math.hypot(c.goal.gx-c.x,c.goal.gy-c.y)<9){if(!c.goal.by){climb(c,c.goal);continue}c.goal=null;c.t=0}if(c.t<=0){c.goal=null;c.mode='sit';c.pose=pick(c.tr==='lazy'?['loaf','sleep']:['sit','sit','loaf']);c.t=rr(2.4,6)}}
   // 向き。歩けば進むほうへ、座っている時はときどき見回す
-  if(v){c.face=Math.atan2(c.dx,c.dy);c.look=null}else if(!asleep(c)){if(c.mode==='sit'&&!c.sus&&(c.lookT-=dt)<=0){c.lookT=rr(1.7,4);c.look=c.face+pick([-1,1])*rr(.7,1.9)}if(c.look!=null)c.face+=Math.max(-3.4*dt,Math.min(3.4*dt,wrap(c.look-c.face)))}
+  if(v){c.face=Math.atan2(c.dx,c.dy);c.look=null}else if(!asleep(c)){if(c.mode==='sit'&&!c.sus&&(c.lookT-=dt)<=0){c.lookT=rr(3.4,7);c.look=c.face+pick([-1,1])*rr(.5,1.3)}if(c.look!=null)c.face+=Math.max(-3.4*dt,Math.min(3.4*dt,wrap(c.look-c.face)))}
   if(v){v*=w.slow;const h=slide(m,c,c.dx*v*dt,c.dy*v*dt,9);if(h&&c.mode==='play')c.spin*=-1;if(h===2&&c.mode==='walk'){c.goal=null;c.mode='sit';c.t=.5}if(h)c.think=Math.min(c.think||0,.04);c.ph+=v*dt*.13}
  }
  for(const q of m.people){q.wait-=dt;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<52&&q.wait<=0&&w.cats.length){q.wait=14;const c=w.req&&!w.req.done&&!w.req.c.got&&ch(.6)?w.req.c:w.cats.reduce((a,b)=>b.k.r>a.k.r||b.k.r===a.k.r&&Math.hypot(b.x-q.x,b.y-q.y)<Math.hypot(a.x-q.x,a.y-q.y)?b:a),D=Math.hypot(c.x-q.x,c.y-q.y);w.ev.push(['talk',`「${c.k.gold||c.k.wild?'':TRAITS[c.tr].n}${c.k.n}を${D<260?'すぐそこ':near(m,c.x,c.y).k}で見たよ」`,c])}}

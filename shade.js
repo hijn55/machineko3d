@@ -7,9 +7,10 @@ vec2 wor(vec3 p){vec3 b=floor(p-.5),f=p-b;vec2 d=vec2(9.);for(int i=0;i<8;i++){v
 float fbm(vec3 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
 `;
 window.Shade=T3=>{
- const U={uH:{value:new T3.Vector3()},uSnow:{value:0},uWet:{value:0},uTime:{value:0},uNight:{value:0},uSkyT:{value:new T3.Color()},uSkyL:{value:new T3.Color()},uFur:{value:1.25}};
+ const U={uH:{value:new T3.Vector3()},uSnow:{value:0},uWet:{value:0},uTime:{value:0},uNight:{value:0},uSkyT:{value:new T3.Color()},uSkyL:{value:new T3.Color()},uFur:{value:1.25},uMS:{value:1}};
  T3.ShaderChunk.tonemapping_pars_fragment=T3.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 x){x*=toneMappingExposure;const float a=1.02,m=.24,l=.36,c=1.14;const float l0=.76*l/a,S0=m+l0,S1=m+a*l0,C2=a/(1.-S1);vec3 w0=1.-smoothstep(0.,m,x),w2=step(m+l0,x),w1=1.-w0-w2;vec3 T=m*pow(max(x,vec3(1e-5))/m,vec3(c)),L=m+a*(x-m),S=1.-(1.-S1)*exp(-C2*(x-S0));return clamp(T*w0+L*w1+S*w2,0.,1.);}`);
- const hole=`if(vWP.y>9.&&vV.z>uH.z+30.){vec2 q=vV.xy*(uH.z/vV.z)-uH.xy;float f=max(smoothstep(125.,75.,length(q)),smoothstep(.68,.5,vV.z/uH.z)*1.1);vec2 c=mod(gl_FragCoord.xy,4.);float b=mod(c.x*2.+floor(c.y)*3.,4.)/4.+.12;if(f*.92>b)discard;}`;
+ const hole=`if(vWP.y>9.&&vV.z>uH.z+30.){vec2 q=vV.xy*(uH.z/vV.z)-uH.xy;float f=max(smoothstep(125.,75.,length(q)),smoothstep(.68,.5,vV.z/uH.z)*1.1);cvA=1.-.94*clamp(f,0.,1.);}`;
+ const COV=`{float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(uMS<.5){if(cvA<.999&&cvA<ig)discard;cvA=1.;}else if(cvA<.999)cvA=clamp(cvA+(ig-.5)*.25,0.,1.);if(cvA<.02)discard;}`;
  const base=(m,see,full,fur)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   s.vertexShader=(fur?'#define FURN 6.\nuniform float uFur;varying float vFh;\n':'')+'attribute float aK;varying float vK;varying vec3 vV,vWP,vWN,vOP;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
 ${fur?`{int fk=int(aK+.5);float fh=(float(gl_InstanceID)+1.)/FURN;vFh=fh;bool isF=fk==8||fk>=19&&fk<=28;float fl=uFur*max(.12,1.-2.4*(aK-floor(aK)));vec3 fq=transformed+normal*fl*fh;fq+=mat3(modelMatrix)*vec3(0.)+vec3(0.,-.45,-.12)*fl*fh*fh;mvPosition=modelViewMatrix*vec4(fq,1.);gl_Position=isF?projectionMatrix*mvPosition:vec4(2.,2.,2.,1.);}`:''}
@@ -17,8 +18,11 @@ vV=mvPosition.xyz;vWP=(modelMatrix*vec4(transformed,1.)).xyz;vOP=position;vK=aK;
 #ifdef USE_UV_NONE
 #endif
 vWN=normalize(mat3(modelMatrix)*normal);`);
-  let f=(fur?'varying float vFh;\n':'')+'uniform vec3 uSkyT,uSkyL;varying float vK;varying vec3 vV,vWP,vWN,vOP;uniform vec3 uH;uniform float uSnow,uWet,uTime,uNight;float gH=0.,gR=.85,gM=0.;vec3 gE=vec3(0.);\n'+NOISE+s.fragmentShader;
-  f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+(see?hole:'')+(fur?'{vec3 q=vOP*1.75,i=floor(q),o=fract(q)-.5;float r=h3(i+3.7);if(r<vFh*.92||dot(o,o)>.62*(1.25-vFh))discard;}':''));
+  let f=(fur?'varying float vFh;\n':'')+'uniform float uMS;uniform vec3 uSkyT,uSkyL;varying float vK;varying vec3 vV,vWP,vWN,vOP;uniform vec3 uH;uniform float uSnow,uWet,uTime,uNight;float gH=0.,gR=.85,gM=0.;vec3 gE=vec3(0.);\n'+NOISE+s.fragmentShader;
+  f=f.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfloat cvA=1.;'+(see?hole:'')+(fur?'{vec3 q=vOP*2.5,i=floor(q),o=fract(q)-.5;float r=h3(i+3.7),R=.62*(1.2-vFh)*(.55+.6*r),d=length(o),e=max(length(fwidth(vOP))*1.8,.05),a=smoothstep(R+e,R-e,d);cvA=mix(a,.95-.8*vFh,smoothstep(.35,1.1,length(fwidth(vOP))*2.5));}':'')+(see&&!full?'':COV));
+  if(see&&!full)f=f.replace('#include <alphatest_fragment>','\n#ifdef USE_ALPHATEST\n{float a=diffuseColor.a;cvA*=clamp((a-.45)/max(fwidth(a),.001)+.5,0.,1.);diffuseColor.a=1.;}\n#endif\n'+COV);
+  f=f.replace('#include <output_fragment>','#include <output_fragment>\ngl_FragColor.a=cvA;');
+  m.alphaToCoverage=!!(see||fur);
   if(full){f=f.replace('#include <color_fragment>',`#include <color_fragment>
 {int k=int(vK+.02);vec3 p=vWP;float far=smoothstep(1100.,250.,-vV.z);vec3 c=diffuseColor.rgb;float n=fbm(p*.045);
  vec2 wall=abs(vWN.x)>.6?p.zy:p.xy;float ao=mix(.62,1.,smoothstep(0.,34.,p.y));
