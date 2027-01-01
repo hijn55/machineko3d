@@ -171,12 +171,13 @@ const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。�
  {off:1,n:'虹色網',back:120},
  {off:1,n:'ダイヤモンド網',back:150},
  {n:'神秘の網',sn:'神秘の網',p:.5,use:1,keep:.05,kd:'all',st:5,sz:5,fs:5,c:'#18b89a',s:'5%で消えない'}],ROCKET={n:'ロケットランチャー網',p:.9,price:3000,use:3};// ロケットは撃てる数
+// 主人公の得意と苦手。wd 息の長さ lk 確率 req お礼の倍率 lr/lu えさの範囲と効き目 big 大きい猫・力もち猫・野生に強い tp 罠の確率 st 星（速さ・しのび足・網・道具）
 const HEROES=[
- {id:'det',n:'伝説の猫探偵',s:'まわりの猫が地図に映る',sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760},
- {id:'boy',n:'男の子',s:'いちばん足が速い',sp:210,net:72,free:{bait:2,box:1},calm:1},
- {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ用意。気づかれにくい',sp:176,net:72,free:{bait:5,box:1},calm:.74},
- {id:'bear',n:'熊',s:'あみが遠くまで届く。罠も毎回3つ用意',sp:178,net:96,free:{bait:2,box:3},calm:1.12},
- {id:'tama',n:'凄腕捕獲士たま',s:'あみの達人。バーの金色が2倍広い',sp:190,net:76,free:{bait:2,box:1},calm:.95,gold:.1}];
+ {id:'det',n:'伝説の猫探偵',s:'猫が地図に映る。依頼のお礼1.5倍',bad:'なし（力は、どれも普通）',st:[3,3,3,3],sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760,req:1.5},
+ {id:'boy',n:'男の子',s:'いちばん足が速く、息も1.6倍長く続く',bad:'足音が大きく、気づかれやすい',st:[5,2,3,2],sp:224,net:70,free:{bait:2},calm:1.16,wd:1.6},
+ {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ。えさの範囲と効き目が1.25倍',bad:'足がおそい',st:[1,4,2,5],sp:164,net:68,free:{bait:5,box:1},calm:.8,lr:1.25,lu:1.15},
+ {id:'bear',n:'熊',s:'網が遠くまで届き、大きい猫や力もちに1.4倍強い。罠も3つ',bad:'体が大きく、とても気づかれやすい',st:[2,1,5,4],sp:172,net:100,free:{bait:1,box:3},calm:1.28,big:1.4,tp:.15},
+ {id:'tama',n:'凄腕捕獲士たま',s:'しのび足と網の達人。バーの金色が2倍広い',bad:'えさも罠も、自分で用意する',st:[3,5,4,1],sp:188,net:76,free:{},calm:.72,gold:.1,lk:.02}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
  city:{lv:1,n:'都会',d:'猫はゆっくり。建物が多く、見失いやすい',sp:.8},
@@ -439,8 +440,8 @@ const STMAX=10,STATS=[
  {n:'スタミナ',s:'続けて走れる時間',v:l=>`${(8+l*1.4).toFixed(1)}秒`},
  {n:'網の広さ',s:'網の丸の大きさ',v:l=>`+${l*3}%`},
  {n:'集中力',s:'バーがゆっくり動く',v:l=>`${l?'-':''}${Math.round((1-1/(1+l*.06))*100)}%`},
- {n:'育てる力',s:'育てられる物が増える',v:l=>`${l}`},
- {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
+ {n:'育てる力',s:'とりいれる時、1つ多く実ることがある',v:l=>`${l*5}%`},
+ {n:'加工する力',s:'作る時、1つ多くできることがある',v:l=>`${l*4}%`}];
 const LVMAX=STATS.filter(s=>!s.off).length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
 // 点数のほかにもらえるコイン。点数の半分（500まで）と、初めてのメダルのごほうび（世界と古代は2倍）
 const extraOf=n=>Math.min(500,Math.round(n/2)),PRIZE=[300,500,800],prizeOf=(p,a,b)=>PRIZE.slice(a,b).reduce((x,y)=>x+y,0)*(p.arch?2:1);
@@ -666,28 +667,29 @@ const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心
 const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
 // 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
 const fit=(g,k)=>{const o=NETS[g];return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
-// ---- 育てる物。t は遊ぶ回数、y は実る数、lv は必要な「育てる力」
+// ---- 育てる物。t は遊ぶ回数、y は実る数、tank/g は必要な いけす/畑 のレベル
 const CROPS={
- fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,lv:0,c:'#7fb2cc'},
- bon:{n:'カツオの稚魚',o:'カツオ',tank:1,t:3,y:2,lv:1,c:'#3f5f9a'},
- tuna:{n:'マグロの稚魚',o:'マグロ',tank:2,t:4,y:2,lv:3,c:'#c2453f'},
- iron:{n:'鉄のタネ',o:'鉄',t:3,y:2,lv:1,c:'#7d8894'},
- silk:{n:'絹のタネ',o:'絹糸',t:4,y:1,lv:2,c:'#e9dcc4'},
- heavy:{n:'重力のタネ',o:'重力石',t:4,y:1,lv:4,c:'#7d4fc4'},
- gold:{n:'金のタネ',o:'金鉱石',t:5,y:1,lv:5,c:'#e0a010'},
- rain:{n:'虹のタネ',o:'虹の糸',t:6,y:1,lv:6,c:'#e0559a'},
- gfry:{n:'幻の稚魚',o:'幻の魚',tank:3,t:6,y:1,lv:7,c:'#f0b020'},
- dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:7,y:1,lv:8,c:'#4cc4ec'},
- star:{n:'星のタネ',o:'星のかけら',t:8,y:1,lv:10,c:'#18b89a'}},CK=Object.keys(CROPS);
+ fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,c:'#7fb2cc'},
+ bon:{n:'カツオの稚魚',o:'カツオ',tank:1,t:3,y:2,c:'#3f5f9a'},
+ tuna:{n:'マグロの稚魚',o:'マグロ',tank:2,t:4,y:2,c:'#c2453f'},
+ iron:{n:'鉄のタネ',o:'鉄',t:3,y:2,g:1,c:'#7d8894'},
+ silk:{n:'絹のタネ',o:'絹糸',t:4,y:1,g:1,c:'#e9dcc4'},
+ heavy:{n:'重力のタネ',o:'重力石',t:4,y:1,g:2,c:'#7d4fc4'},
+ gold:{n:'金のタネ',o:'金鉱石',t:5,y:1,g:2,c:'#e0a010'},
+ rain:{n:'虹のタネ',o:'虹の糸',t:6,y:1,g:3,c:'#e0559a'},
+ gfry:{n:'幻の稚魚',o:'幻の魚',tank:3,t:6,y:1,c:'#f0b020'},
+ dia:{n:'ダイヤのタネ',o:'ダイヤモンド',t:7,y:1,g:3,c:'#4cc4ec'},
+ star:{n:'星のタネ',o:'星のかけら',t:8,y:1,g:4,c:'#18b89a'}},CK=Object.keys(CROPS);
 const BEDS=[1,1,2,2,3,4],bedN=l=>BEDS.filter(x=>x<=l).length;
 // ---- 畑といけすと作業台のグレードアップ。[値段, できるようになること]。いけすの品の tank と、作る物の w が必要な段
-const GRADE={bed:{n:'畑',l:[[0,'2面'],[500,'畑が4面になる'],[1500,'畑が5面になり、ときどき1つ多く実る'],[4000,'畑が6面になり、もっと多く実る']]},
+const GRADE={bed:{n:'畑',l:[[0,'2面'],[500,'畑が4面になり、重力と金のタネを植えられる'],[1500,'畑が5面になり、虹とダイヤのタネを植えられる'],[4000,'畑が6面になり、星のタネを植えられる']]},
  tank:{n:'いけす',l:[[0,'1面'],[500,'いけすが2面になり、マグロを放せる'],[1500,'幻の稚魚を放せる'],[4000,'いけすが3面になる']]},
- work:{n:'作業台',l:[[0,''],[600,'大型網と高級ネコ缶が作れる'],[1800,'透明網が作れる'],[4000,'黄金網と幻のネコ缶が作れる'],[8000,'神秘の網が作れる']]}},TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
-// ---- 加工。o は品、net は網の番号、lv は必要な「加工する力」
+ work:{n:'作業台',l:[[0,''],[600,'大型網と高級ネコ缶が作れる'],[1800,'透明網が作れる'],[4000,'黄金網と幻のネコ缶が作れる'],[8000,'神秘の網が作れる']]},
+ house:{n:'わが家',l:[[0,''],[1000,'屋根に猫の耳がつき、15匹分広くなる',20],[3000,'2階建てになり、あわせて40匹分広くなる',60],[8000,'金のかざりの「猫の館」になる。あわせて80匹分',120],[20000,'3階建ての「猫御殿」になる。あわせて140匹分',200]]}},HCAP=[0,15,40,80,140],HNAME=['ふつうの家','猫耳の家','2階建ての家','猫の館','猫御殿'],TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
+// ---- 加工。o は品、net は網の番号、w は必要な作業台のレベル
 const RECIPES=[
- {o:'bait',n:2,m:{fry:1},lv:0,w:1},{o:'katsuo',n:2,m:{bon:1},lv:1,w:1},{o:'food',n:1,m:{bon:1,fry:1},lv:1,w:1},{o:'can',n:1,m:{tuna:1,bon:1},lv:3,w:2},{o:'gcan',n:1,m:{gfry:1,tuna:1},lv:7,w:4},
- {net:1,m:{iron:3},lv:2,w:2},{net:3,m:{silk:3},lv:4,w:3},{net:5,m:{gold:3,heavy:2},lv:6,w:4},{net:8,m:{star:2,dia:1,rain:1},lv:10,w:5}];
+ {o:'bait',n:2,m:{fry:1},w:1},{o:'katsuo',n:2,m:{bon:1},w:1},{o:'food',n:1,m:{bon:1,fry:1},w:1},{o:'can',n:1,m:{tuna:1,bon:1},w:2},{o:'gcan',n:1,m:{gfry:1,tuna:1},w:4},
+ {net:1,m:{iron:3},w:2},{net:3,m:{silk:3},w:3},{net:5,m:{gold:3,heavy:2},w:4},{net:8,m:{star:2,dia:1,rain:1},w:5}];
 // ---- 猫が持っている物。体質と珍しさで変わる
 const HOLD={norm:['fry','bon','tuna','fry','iron'],big:['iron','iron','tuna'],strong:['iron','heavy'],wary:['silk','silk','tuna'],fast:['heavy','silk','bon'],rare:['gold','gold','gfry'],odd:['rain','silk']};
 const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':'dia';if(R()>.25+.03*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';if(k.r>3&&y<.3)return'gfry';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
@@ -845,6 +847,20 @@ for(const l of `プロアイルルス|6|spot|a88a62|5a4228|e8d8b8|b0a03a|RSL|.92
 モスバッハライオン|9|solid|b88a5c|7c5838|f0dcbc|b8a03a|RVL|1.86|sharp|flat|b|1.08|ヨーロッパ最大級のライオン
 ヨーロッパジャガー|8|jaguar|a89070|33281e|ece0c8|b0a84a|RL|1.56|tsuri|w|b|1.12|森にいた、大きなジャガーの仲間`.split('\n')){const[n,r,pat,b,d,w,e,o,z,...f]=l.split('|');LOOKS[n]=f;CATS.push({i:CATS.length,n,r:+r,pat,b:'#'+b,d:'#'+d,w:'#'+w,e:'#'+e,o,z:+z,wild:true,old:1,memo:f[4]})}
 
+// ---- 招きネコ。ふつうには出ない。ときどき街へ遊びに来て、つかまえると 300 コインくれる
+LOOKS['招きネコ']=['nemu','grin','f',1.1,'r'];CATS.push({i:CATS.length,n:'招きネコ',r:7,pat:'calico',b:'#fffaf0',d:'#2c2830',w:'#ffffff',e:'#8a6a2a',o:'B',acc:'maneki',c1:'#d8342a',c2:'#f0b428',maneki:1,cond:['まれに来る',()=>false],memo:'右手をあげて、福をよぶ'});
+const MANEKI=CATS[CATS.length-1],MGIFT=300,WTIGER=CATS.find(c=>c.n==='ホワイトタイガー');
+// ---- 図鑑のごほうび。番号は記録に使うので、うしろへ足すだけにする
+const plain=k=>!k.loc&&!k.old&&!k.wild&&!k.gold&&!k.maneki,locIn=g=>k=>!!k.loc&&PLACES.some(p=>p.n===k.loc&&p.g===g),
+ REW=[...[[10,200],[30,300],[50,500],[100,1000],[150,1200],[200,1500],[300,2500],[400,5000]].map(([c,coin])=>({n:`${c}種類つかまえる`,c,coin})),
+ {n:'三毛の仲間を全部',f:k=>plain(k)&&k.pat==='calico',coin:1500},{n:'茶トラの仲間を全部',f:k=>plain(k)&&/茶トラ|茶のトラ|茶白/.test(k.n),coin:800},{n:'キジの仲間を全部',f:k=>plain(k)&&/キジ/.test(k.n),coin:800},{n:'黒猫の仲間を全部',f:k=>plain(k)&&/黒/.test(k.n),coin:800},{n:'折れ耳の仲間を全部',f:k=>plain(k)&&/F/.test(k.o),coin:1500},{n:'短い足の仲間を全部',f:k=>plain(k)&&/S/.test(k.o),coin:1500},{n:'長い毛の仲間を全部',f:k=>plain(k)&&/L/.test(k.o),coin:4000},
+ ...[['北海道・東北',800],['関東',800],['中部',800],['近畿',800],['中国・四国',800],['九州・沖縄',800],['世界の都市',5000]].map(([g,coin])=>({n:`${g}のご当地猫を全部`,f:locIn(g),coin})),
+ {n:'野生のネコ科を全部',f:k=>k.wild&&!k.old,coin:5000},{n:'古代のネコ科を全部',f:k=>k.old,coin:5000},{n:'招きネコをつかまえる',f:k=>k.maneki,coin:500},{n:'全部の種類',f:()=>true,coin:20000}];
+const hasCat=(s,k)=>!!s.dex[k.i]&&!s.away?.[k.i],rewOf=s=>{const own=CATS.filter(k=>hasCat(s,k));return REW.map((r,i)=>{const all=r.c?r.c:CATS.filter(r.f).length,now=r.c?Math.min(r.c,own.length):own.filter(r.f).length;return{...r,i,all,now,ok:now>=all,got:!!s.rew?.[i]}})};
+// ---- 街の人からの依頼。pet は逃げた飼い猫、want は会いたい猫。猫は気づきやすく、逃げやすい
+const PETN=['モモ','ソラ','レオ','ココ','ハナ','マル','きなこ','こむぎ','クロ','ルナ','チャチャ','むぎ','ミミ','トラキチ','おはぎ','しらたま'],WHO=['駅前のおばあさん','パン屋さん','小学生の兄妹','喫茶店のマスター','町内会長さん','新聞配達のお兄さん','花屋さん','近所のご夫婦'],WHOW=['旅の写真家','猫好きの先生','古本屋さん','絵描きさん','猫カフェの店長'];
+const makeReq=(p,h,R=Math.random)=>{const pk=l=>l[Math.floor(R()*l.length)],ok=k=>plain(k)&&!k.cond,pet=R()<.55;let r;if(pet)r=1+Math.floor(R()*R()*5);else{r=2;const m=p.arch?6:2+Math.min(3,p.rk||0);while(r<m&&R()<.55)r++}const l=CATS.filter(k=>ok(k)&&k.r===r),k=pk(l.length?l:CATS.filter(k=>ok(k)&&k.r===1));
+ return{k,pet,name:pet?pk(PETN):'',who:pk(pet?WHO:WHOW),pay:Math.round((70+RARE[k.r].pt*2.5)*(p.arch?1.5:1)*(h.req||1)/10)*10}};
 // ---- 古代。世界の街を全部クリアすると、古い時代から順に行ける。そこには古代のネコ科しかいない
 const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大きな木|hill|1|1.7|1000|1700|4000|プロアイルルス|プセウダエルルス,スティリオフェリス,プリスティフェリス,ヴィレタイルルス
 牙の草原|約900万年前|剣歯虎のはじまり|kopje|見はらし岩|hill|2|1.4|900|1600|4500|マカイロドゥス|メタイルルス,プロメガンテレオン,パラマカイロドゥス,アンフィマカイロドゥス,ロコトゥンジャイルルス
@@ -854,5 +870,5 @@ const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大き�
 
 // ---- わが家のお世話。ごはんは街で1回あそぶたびに1匹1食へる。寝床と遊び場は、何匹分あるか
 const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,60],['ふかふか',10,140],['猫のおうち',30,390]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,60],['トンネル',10,140],['アスレチック',30,390]]}},CAP0=5,JOYOK=60;
-const capOf=(s,k)=>CAP0+s.house[k].reduce((a,n,i)=>a+n*CARE[k].l[i][1],0),ownOf=s=>CATS.filter(k=>s.dex[k.i]&&!s.away?.[k.i]);
+const capOf=(s,k)=>CAP0+HCAP[gradeOf(s,'house')-1]+s.house[k].reduce((a,n,i)=>a+n*CARE[k].l[i][1],0),ownOf=s=>CATS.filter(k=>s.dex[k.i]&&!s.away?.[k.i]);
 const careOf=(s,n=ownOf(s).length)=>{const q=(a,b)=>b?Math.min(100,Math.round(a/b*100)):100,food=q(s.house.food,n),bed=q(capOf(s,'bed'),n),play=q(capOf(s,'play'),n);return{n,food,bed,play,joy:Math.round(food*.4+bed*.3+play*.3),low:food<=bed&&food<=play?'food':bed<=play?'bed':'play'}};

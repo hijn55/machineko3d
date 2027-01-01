@@ -4,12 +4,12 @@ const YX=W/2,YY=H/2,YW=900,YH=620,YF=300,YL=320;
 const GROW=[[5,'木のベンチ'],[10,'キャットタワー'],[20,'池'],[35,'岩山'],[50,'こたつ'],[80,'噴水'],[120,'大きなタワー'],[180,'花だんと灯り'],[220,'金の猫の像'],[300,'お祭りの屋台'],[400,'金の猫の門']];
 const HEART=[0,3,8,16,28,45],heartLv=n=>{let l=0;while(l<5&&n>=HEART[l+1])l++;return l};
 const TKEY=Object.keys(TRAITS),homeTrait=k=>k.wild?['lazy','shy','play'][k.i%3]:TKEY[(k.i*7+3)%TKEY.length];
-const farmOf=s=>{const bl=gradeOf(s,'bed');return{bed:BEDS.map((_,i)=>s.bed?.[i]||null),tank:TANKS.map((_,i)=>s.tank?.[i]||null),bn:bedN(bl),bl,tn:tankN(gradeOf(s,'tank')),tl:gradeOf(s,'tank'),wl:gradeOf(s,'work')}};
+const farmOf=s=>{const bl=gradeOf(s,'bed');return{bed:BEDS.map((_,i)=>s.bed?.[i]||null),tank:TANKS.map((_,i)=>s.tank?.[i]||null),bn:bedN(bl),bl,hl:gradeOf(s,'house'),tn:tankN(gradeOf(s,'tank')),tl:gradeOf(s,'tank'),wl:gradeOf(s,'work')}};
 const nearFarm=w=>{let b=null,B=62;for(const o of w.m.objs)if(o.t==='bed'||o.t==='koi'||o.t==='work'||o.t==='nbed'||o.t==='nplay'){const d=Math.hypot(o.x-w.p.x,o.y-18-w.p.y);if(d<B){B=d;b=o.t}}return b};
 function homeMap(n,F,HS){
  const objs=[],solids=[],spots=[],put=(t,x,y,o={},s)=>{objs.push({t,x,y,v:(x*3+y|0)%4,...o});if(s)solids.push({x:x-s[0]/2,y:y-s[1],w:s[0],h:s[1]})},sp=(x,y,h,gx,gy,k)=>spots.push({x,y,h,gx,gy,k});
  const T=YY-YH/2,B=YY+YH/2,L=YX-YW/2-YL,R=YX+YW/2+YF,has=i=>n>=GROW[i][0];
- objs.push({t:'farm',b:1,home:1,x:YX,y:T+130,w:300,d:112,h:66,c:0,v:3});solids.push({x:YX-150,y:T+18,w:300,h:140});
+ objs.push({t:'farm',b:1,home:1,x:YX,y:T+130,w:300,d:112,h:66,c:0,v:3,hl:F.hl||1});solids.push({x:YX-150,y:T+18,w:300,h:140});
  for(let i=0;i<7;i++)sp(YX-114+i*38,T+146,8.5,YX-114+i*38,T+174,'engawa');
  for(let x=L;x<R;x+=75){put('hedge',x+37,T);if(Math.abs(x+37-YX)>60)put('hedge',x+37,B)}for(let y=T;y<B;y+=62){put('hedge',L,y+34,{r:1});put('hedge',R,y+34,{r:1})}
  solids.push({x:L-10,y:T-14,w:R-L+20,h:26},{x:L-10,y:B-14,w:R-L+20,h:26},{x:L-12,y:T,w:24,h:YH},{x:R-12,y:T,w:24,h:YH});
@@ -36,7 +36,7 @@ function homeMap(n,F,HS){
  return{objs,solids,spots,people:[],cars:[],places:[],blocks:[],flat:2}}
 // save: dex 種類→数, aff なかよし, met 会ったことがある
 function makeHome(save,max,now=new Date){now=new Date(now);
- const own=ownOf(save),m=homeMap(Object.keys(save.dex).length,farmOf(save),save.house),fresh=own.filter(k=>!save.met[k.i]),mo=now.getMonth(),hr=now.getHours();
+ const own=ownOf(save),m=homeMap(own.length,farmOf(save),save.house),fresh=own.filter(k=>!save.met[k.i]),mo=now.getMonth(),hr=now.getHours();
  const rest=mix(own.filter(k=>save.met[k.i])).sort((a,b)=>heartLv(save.aff[b.i]||0)-heartLv(save.aff[a.i]||0)),top=rest.slice(0,Math.floor(max/3)),res=[...mix(fresh),...top,...mix(rest.slice(top.length))].slice(0,max);
  const S={n:'わが家',area:'home',bg:'hill',style:'jp',shops:['猫缶'],A:AREAS.city},w={S,m,yard:1,own,fresh,p:{x:YX+(own.length>=50?70:0),y:YY-60,ph:0,sp:0},h:HEROES[save.hero],hero:save.hero,season:mo<2||mo>10?3:mo<5?0:mo<8?1:2,tod:hr>=5&&hr<10?0:hr>=10&&hr<16?1:hr>=16&&hr<19?2:3,rain:false,cats:[],line:[],trail:[],bait:null,traps:[],ev:[],aff:save.aff,still:0,pet:0};
  const free=mix(m.spots);for(const k of res)addHome(w,k,free);return w}

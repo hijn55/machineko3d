@@ -22,6 +22,7 @@ const ACC={
  bell(H,K,c){H.m(K.cloth).add('tor',0,-6,0,6.8,6.4,14,c,Math.PI/2).m(K.gold).add('ball',0,-7.6,6.6,2,2,2,'#e8b43a')},
  flower(H,K,c,d){H.m(K.cloth);for(let i=0;i<6;i++){const a=i*1.05;H.add('lo',5.6+Math.cos(a)*2.1,7.6+Math.sin(a)*2.1,4,1.8,1.8,1,c)}H.add('lo',5.6,7.6,4.8,1.4,1.4,.8,d||'#f7d24a')},
  kanzashi(H,K,c){ACC.flower(H,K,c,'#ffe9f0');H.m(K.gold).beam(7,6,4,8,-1,5,.3,'#e8b43a').add('lo',8,-2,5,1,1,1,c).m(K.gold).beam(8.4,7,3,9.8,1,4,.3,'#e8b43a').add('lo',9.8,0,4,1,1,1,'#fff')},
+ maneki(H,K,c,d){H.m(K.cloth).add('tor',0,-6,0,6.8,6.4,18,c,Math.PI/2).m(K.gold).add('ball',0,-8,6.8,2.3,2.3,2.3,d).add('ball',0,-12.6,7.6,2.9,3.8,1,'#f7c93c').add('ball',0,-12.6,8.2,2.1,2.9,.8,'#ffe27a');H.m(K.cloth).box(0,-14,8.9,.6,2.8,.4,'#8a5a10')},
  ribbon(H,K,c){H.m(K.cloth);for(const s of[-1,1])H.add('ball',s*2.8,8.4,3.4,2.9,2,1.2,c,0,0,s*.35);H.add('lo',0,8.2,3.8,1.2,1.3,1.2,mixc(c,.75))},
  antler(H,K){H.m(K.wood);for(const s of[-1,1])H.beam(s*2,6,0,s*4,13,-1,.8,'#a8845c').beam(s*4,13,-1,s*3.4,18,0,.6,'#b8946a').beam(s*4,12.6,-1,s*7.4,15.6,0,.55,'#b8946a')},
  scarf(H,K,c,d){H.m(K.cloth).add('tor',0,-6,0,7,6.6,34,c,Math.PI/2).add('box',3.4,-10,6.4,3.6,7.4,1.2,d||c,.15,0,.12)},
