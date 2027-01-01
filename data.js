@@ -164,8 +164,8 @@ const TRAPS={box:{n:'ダンボール',p:.2,price:50,r:170,s:'入ると閉まる'
 const NETS=[ // p 確率 use 投げられる回数（1回投げると1つへる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。up は普通のあみの何倍か。off はなくした網（番号は記録のために残す）。back は17版より前の記録へ返すコイン
  {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
  {n:'強化網',sn:'強化網',p:.2,up:4/3,price:300,use:50,kd:'norm',st:1,sz:1,fs:1,c:'#5f9a52'},
- {n:'高級網',sn:'高級網',p:.25,up:5/3,price:600,use:30,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',back:80},
- {n:'透明網',sn:'透明網',p:.25,use:30,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
+ {n:'高級網',sn:'高級網',p:.25,up:5/3,price:800,use:30,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',back:80},
+ {n:'透明網',sn:'透明網',p:.3,use:30,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
  {n:'黄金網',sn:'黄金網',p:.35,use:20,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
  {off:1,n:'虹色網',back:120},
