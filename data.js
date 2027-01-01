@@ -161,10 +161,10 @@ const M=20,LURES={
  gcan:{n:'幻のネコ缶',m:28,add:.5,eat:15,up:1.7,like:c=>c.k.r>7||!!c.k.loc}};
 for(const o of Object.values(LURES))o.s=`${o.m}m先の猫が集まる<br>捕獲率${o.up}倍`;
 const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'入ると閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近づくと作動'}};
-const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。off はなくした網（番号は記録のために残す）
+const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。up は普通のあみの何倍か。off はなくした網（番号は記録のために残す）。back は17版より前の記録へ返すコイン
  {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
- {n:'強化網',sn:'強化網',p:.18,price:150,use:3,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52',s:'どの猫にも1.2倍'},
- {off:1,n:'古い強化網',back:80},
+ {n:'強化網',sn:'強化網',p:.18,up:1.2,price:150,use:3,kd:'norm',st:1,sz:1,fs:1,c:'#5f9a52',s:'どの猫にも1.2倍'},
+ {n:'高級網',sn:'高級網',p:.21,up:1.4,price:300,use:3,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',s:'どの猫にも1.4倍',back:80},
  {n:'透明網',sn:'透明網',p:.25,use:3,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
  {n:'黄金網',sn:'黄金網',p:.35,use:2,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
@@ -666,8 +666,8 @@ for(const l of `長崎県|ツシマヤマネコ
 const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
 const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
 // 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
-// 強化網は普通のあみのちょうど1.2倍。大きい猫・力もち猫には、前と同じ強さ
-const fit=(g,k)=>{const o=NETS[g];if(g===1)return/big|strong/.test(kindOf(k))?14/9:fit(0,k);return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
+// 強化網と高級網は、相性も普通のあみと同じ
+const fit=(g,k)=>{const o=NETS[g];if(g&&o.up)return fit(0,k);return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
 // ---- 育てる物。t は遊ぶ回数、y は実る数、tank/g は必要な いけす/畑 のレベル
 const CROPS={
  fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,c:'#7fb2cc'},

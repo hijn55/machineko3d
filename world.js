@@ -47,7 +47,7 @@ const asleep=c=>c.drow>0||c.mode==='sit'&&c.pose==='sleep';
 const unseen=(w,c)=>behind(w,c)&&c.aware<=.4&&c.mode!=='flee'&&c.mode!=='tired';
 // えさの範囲の中や、えさに向かっている猫は、つかまえやすい
 const baited=(w,c)=>w.bait?.up&&(c.to===w.bait&&(c.mode==='lure'||c.mode==='eat')||Math.hypot(c.x-w.bait.x,c.y-w.bait.y)<w.bait.r)?w.bait.up:1;
-const chance=(w,c,q=1)=>{if(w.tut)return 1;let k=(NETS[w.net?w.net.gear:w.gear].p+w.h.luck)*c.q.hit*fit(w.net?w.net.gear:w.gear,c.k);k*=baited(w,c);if(w.h.big&&(c.k.wild||/big|strong/.test(kindOf(c.k))))k*=w.h.big;if(asleep(c)||c.mode==='eat')k*=1.3;else if(c.mode==='flee')k*=.45;else if(c.mode==='tired')k*=.6;else if(c.aware>.4)k*=.8;else if(behind(w,c))k*=1.3;k*=q*(w.S.luck||1);return Math.max(.03,Math.min(.9,k))};
+const chance=(w,c,q=1)=>{if(w.tut)return 1;const o=NETS[w.net?w.net.gear:w.gear];let k=(o.up?(NETS[0].p+w.h.luck)*o.up:o.p+w.h.luck)*c.q.hit*fit(w.net?w.net.gear:w.gear,c.k);k*=baited(w,c);if(w.h.big&&(c.k.wild||/big|strong/.test(kindOf(c.k))))k*=w.h.big;if(asleep(c)||c.mode==='eat')k*=1.3;else if(c.mode==='flee')k*=.45;else if(c.mode==='tired')k*=c.esc>1?1.25:c.esc?1.2:1;else if(c.aware>.4)k*=.8;else if(behind(w,c))k*=1.3;k*=q*(w.S.luck||1);return Math.max(.03,Math.min(.9,k))};
 // 網は花だんやベンチなど低い物を飛び越える。止まるのは建物だけ
 const wallAt=(m,x,y)=>x<14||y<20||x>W-14||y>H-8||m.solids.some(s=>s.w*s.h>6500&&x>s.x-3&&x<s.x+s.w+3&&y>s.y-3&&y<s.y+s.h+3),airy=(m,x,y,X,Y)=>{const n=Math.ceil(Math.hypot(X-x,Y-y)/12);for(let i=1;i<n;i++)if(wallAt(m,x+(X-x)*i/n,y+(Y-y)*i/n))return false;return true};
 // 正面にいる猫をねらう
@@ -67,7 +67,7 @@ function netStep(w,dt){const n=w.net;if(!n)return;n.t+=dt;if(n.t<n.T)return;
  if(n.miss){if(n.t>n.T+.35){w.net=null;w.wait=.15}return}
  const k=Math.floor((n.t-n.T)/SHAKE),max=Math.max(...n.cs.map(e=>e.n));if(k>(n.k||0)&&k<max){n.k=k;w.ev.push(['shake',n.cs[0].c,k])}
  if(k<max)return;w.net=null;w.wait=.2;const got=n.cs.filter(e=>e.ok);n.got=got.length;
- for(const{c,ok}of n.cs)if(!ok){w.combo=0;c.wary++;c.aware=1;flee(w,c);let l=0;while(l<70&&!blocked(w.m,c.x+c.dx*(l+12),c.y+c.dy*(l+12)))l+=12;hop(c,c.x+c.dx*l,c.y+c.dy*l,0);c.mode='flee';c.drow=0;c.t=c.q.run+.4;c.think=.3;c.hold=0;if(c.wary>=(c.k.gold||c.k.loc||c.k.r<5?3:2)){c.gone=1;c.t=9}w.ev.push(['escape',c,n])}
+ for(const{c,ok}of n.cs)if(!ok){w.combo=0;c.wary++;c.aware=1;flee(w,c);let l=0;while(l<70&&!blocked(w.m,c.x+c.dx*(l+12),c.y+c.dy*(l+12)))l+=12;hop(c,c.x+c.dx*l,c.y+c.dy*l,0);c.mode='flee';c.drow=0;c.esc=(c.esc||0)+1;c.t=n.z==='big'?1:c.q.run+.4;c.think=.3;c.hold=0;if(c.wary>2){c.gone=1;c.t=9}w.ev.push(['escape',c,n])}
  for(const{c}of got){c.nice=(n.back.has(c)?.2:0)+(n.z==='big'?.2:0)+.25*(got.length-1);c.how={back:n.back.has(c),big:n.z==='big',many:got.length};c.mul=NETS[n.gear].mul;take(w,c)}
  if(got.length>1)w.ev.push(['many',got[0].c,got.length])}
 // 激レアの追跡。足跡をたどって探す
@@ -114,7 +114,7 @@ function step(w,dt,inp){
   // あまえんぼうは、立ち止まるか忍び足で近づくと寄ってくる
   if(c.tr==='love'&&!(c.drow>0)&&!c.sus&&sp&&sp<100&&d<210&&(c.mode==='sit'||c.mode==='walk')&&(c.on||clear(m,c.x,c.y,p.x,p.y))){off(c);c.goal=null;c.mode='come';c.t=5}
   let v=0;
-  if(c.mode==='flee'){v=Q.v;c.think-=dt;if(c.think<=0){flee(w,c);c.think=.14}if(c.t<=0){if(d<150){c.mode='tired';c.t=Q.rest}else{c.mode='sit';c.pose='sit';c.t=3;c.aware=.3}}}
+  if(c.mode==='flee'){v=Q.v;c.think-=dt;if(c.think<=0){flee(w,c);c.think=.14}if(c.t<=0){if(d<(c.esc&&!c.gone?270:150)){c.mode='tired';c.t=c.esc?4:Q.rest}else{c.mode='sit';c.pose='sit';c.t=3;c.aware=.3}}}
   else if(c.mode==='tired'){v=60;c.think-=dt;if(c.think<=0){flee(w,c);c.think=.3}if(c.t<=0){c.mode=d<Q.see?'flee':'sit';c.pose='sit';c.t=Q.run}}
   else if(c.mode==='lure'){const z=c.to;if(!z||z.done!=null||(z.trap?!w.traps.includes(z):w.bait!==z)){c.mode='sit';c.t=1}else{const bx=z.x-c.x,by=z.y-c.y,bd=Math.hypot(bx,by)||1;if(bd<(z.trap?9:20)){if(z.trap){if(z.arm<=0){spring(w,z,c);continue}}else{c.mode='eat';c.look=Math.atan2(z.x-c.x,z.y-c.y);c.t=z.eat||6}}else{c.think-=dt;if(c.think<=0){if(!clear(m,c.x,c.y,z.x,z.y)){const a=Math.atan2(by,bx);let ok=0;for(const o of[.5,-.5,1,-1,1.6,-1.6,2.2,-2.2])if(clear(m,c.x,c.y,c.x+Math.cos(a+o)*45,c.y+Math.sin(a+o)*45)){c.dx=Math.cos(a+o);c.dy=Math.sin(a+o);ok=1;break}if(!ok)c.dx=c.dy=0;c.think=.5}else{c.dx=bx/bd;c.dy=by/bd;c.think=.1}}v=135}}}
   else if(c.mode==='eat'){if(c.t<=0||!w.bait){c.mode='sit';c.t=1}}
