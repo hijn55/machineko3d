@@ -47,7 +47,7 @@ function makeHome(save,max,now=new Date){now=new Date(now);
  const rest=mix(own.filter(k=>save.met[k.i])).sort((a,b)=>heartLv(save.aff[b.i]||0)-heartLv(save.aff[a.i]||0)),top=rest.slice(0,Math.floor(max/3)),res=[...mix(fresh),...top,...mix(rest.slice(top.length))].slice(0,max);
  const S={n:'わが家',area:'home',bg:'hill',style:'jp',shops:['猫缶'],A:AREAS.city},w={S,m,yard:1,own,fresh,p:{x:YX+(own.length>=50?70:0),y:YY-60,ph:0,sp:0},h:HEROES[save.hero],hero:save.hero,season:mo<2||mo>10?3:mo<5?0:mo<8?1:2,tod:hr>=5&&hr<10?0:hr>=10&&hr<16?1:hr>=16&&hr<19?2:3,rain:false,cats:[],line:[],trail:[],bait:null,traps:[],ev:[],aff:save.aff,still:0,pet:0};
  const free=mix(m.spots);for(const k of res)addHome(w,k,free);return w}
-function addHome(w,k,free){let x=w.p.x,y=w.p.y+60;const Y=w.m.yd;for(let t=0;t<200;t++){x=rr(Y.L+40,YX+Y.M-40);y=rr(Y.T+190,Y.B-40);if(!blocked(w.m,x,y,12)&&!w.cats.some(c=>Math.hypot(c.x-x,c.y-y)<34))break}
+function addHome(w,k,free){let x=w.p.x,y=w.p.y+60;const Y=w.m.yd;for(let t=0;t<200;t++){x=rr(Y.L+40,YX+Y.M-40);y=rr(Y.y0||Y.T+190,Y.B-40);if(!blocked(w.m,x,y,12)&&!w.cats.some(c=>Math.hypot(c.x-x,c.y-y)<34))break}
  const c={id:++uid,x,y,k,q:RARE[k.r],mode:'sit',t:rr(1,7),dx:0,dy:1,ph:0,pose:pick(['sit','loaf']),h:0,tr:homeTrait(k),alert:0,cd:rr(0,4)};w.cats.push(c);const s=free&&ch(.6)&&free.find(s=>canSit(c,s));if(s){climb(c,s);c.hop=null}return c}
 const canSit=(c,s)=>!s.by&&(!c.k.wild||s.k==='rock'||(c.k.z<1.3&&s.k!=='carton'))&&(s.k!=='rock'||c.k.wild||ch(.3));
 const nearest=w=>{let b=null,B=50;for(const c of w.cats){const d=Math.hypot(c.x-w.p.x,c.y-w.p.y)-(c.k.z>1.3?8:0);if(d<B){B=d;b=c}}return b};
