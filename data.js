@@ -165,7 +165,7 @@ const NETS=[ // p 確率 use 投げられる回数（1回投げると1つへる�
  {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
  {n:'強化網',sn:'強化網',p:.2,up:4/3,price:300,use:50,kd:'norm',st:1,sz:1,fs:1,c:'#5f9a52'},
  {n:'高級網',sn:'高級網',p:.25,up:5/3,price:800,use:30,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',back:80},
- {n:'透明網',sn:'透明網',p:.3,use:30,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
+ {n:'透明網',sn:'透明網',p:.3,up:2,use:30,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
  {n:'黄金網',sn:'黄金網',p:.35,use:20,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
  {off:1,n:'虹色網',back:120},
@@ -666,8 +666,8 @@ for(const l of `長崎県|ツシマヤマネコ
 const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
 const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
 // 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
-// 強化網と高級網は、相性も普通のあみと同じ
-const fit=(g,k)=>{const o=NETS[g];if(g&&o.up)return fit(0,k);return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
+// 強化網と高級網は、相性も普通のあみと同じ。透明網は、そのうえで合う猫に1.4倍
+const fit=(g,k)=>{const o=NETS[g];if(g&&o.up)return o.kd!=='norm'&&(o.kd===kindOf(k)||o.kd2===kindOf(k))?1.4:fit(0,k);return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
 // ---- 育てる物。t は遊ぶ回数、y は実る数、tank/g は必要な いけす/畑 のレベル
 const CROPS={
  fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,c:'#7fb2cc'},
