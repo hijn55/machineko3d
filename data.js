@@ -442,8 +442,8 @@ const STMAX=10,STATS=[
  {n:'育てる力',s:'育てられる物が増える',v:l=>`${l}`},
  {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
 const LVMAX=STATS.filter(s=>!s.off).length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
-// 点数のほかにもらえるコイン。点数と同じだけ（1000まで）と、初めてのメダルのごほうび（世界と古代は2倍）
-const extraOf=n=>Math.min(1000,n),PRIZE=[300,500,800],prizeOf=(p,a,b)=>PRIZE.slice(a,b).reduce((x,y)=>x+y,0)*(p.arch?2:1);
+// 点数のほかにもらえるコイン。点数の半分（500まで）と、初めてのメダルのごほうび（世界と古代は2倍）
+const extraOf=n=>Math.min(500,Math.round(n/2)),PRIZE=[300,500,800],prizeOf=(p,a,b)=>PRIZE.slice(a,b).reduce((x,y)=>x+y,0)*(p.arch?2:1);
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
 const medalFor=(p,score,dex)=>score>=p.sv?(dex[p.cat.i]?3:2):score>=p.bz?1:0;
