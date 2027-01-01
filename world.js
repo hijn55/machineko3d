@@ -30,7 +30,7 @@ function take(w,c,trap){c.got=true;if(c.k===w.S.cat&&!w.S.anc)w.locAt=w.left-50;
  if(!w.tut)spawn(w,rollKind(w),260)}
 // 道具は向いているほうへ少し投げる
 const ahead=(w,l)=>{const p=w.p,a=p.a||0,ux=Math.sin(a),uy=Math.cos(a);let d=0;while(d<l&&!blocked(w.m,p.x+ux*(d+10),p.y+uy*(d+10)))d+=10;return{x:p.x+ux*d,y:p.y+uy*d+2}};
-const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L){if(w.bait)return false;w.bait={...ahead(w,110),t:L.eat+4,r:L.m*M*(w.h.lr||1),kind:t,add:L.add,eat:L.eat,up:L.up*(w.h.lu||1),like:L.like,id:'b'+ ++uid}}else w.traps.push({...ahead(w,30),r:Q.r,p:Q.p,kind:t,arm:.7,t:99,trap:1,id:++uid});w.bag[t]--;return true};
+const drop=(w,t)=>{if(!w.bag[t])return false;const L=LURES[t],Q=TRAPS[t];if(L){if(w.bait)return false;w.bait={...ahead(w,110),t:L.eat+4,r:L.m*M*(w.h.lr||1),kind:t,add:L.add,eat:L.eat,up:L.up*(w.h.lu||1),like:L.like,id:'b'+ ++uid}}else w.traps.push({...ahead(w,30),r:Q.r,p:Q.p,kind:t,arm:.7,t:99,trap:1,id:++uid});w.bag[t]--;if(w.h.one)for(const k in L?LURES:TRAPS)w.bag[k]=0;return true};
 // 罠が閉まる。確率で逃げられる
 const spring=(w,z,c)=>{z.done=0;if(Math.random()<Math.min(.95,(z.p+w.h.luck+(w.h.tp||0))*c.q.hit*1.05)){off(c);c.x=z.x;c.y=z.y;z.cat=c;take(w,c,true)}else{w.combo=0;off(c);c.goal=null;c.wary++;c.aware=1;flee(w,c);c.mode='flee';c.t=c.q.run+.5;c.think=.2;w.ev.push(['slipped',c,z])}};
 // ---- 網。バーの真ん中で止めるほど広くひらく。形はいつも丸。真ん中から離れると、ひらかずに失敗
