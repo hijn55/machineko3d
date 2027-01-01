@@ -160,7 +160,7 @@ const M=20,LURES={
  can:{n:'高級ネコ缶',m:20,add:.3,eat:12,up:1.45,like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
  gcan:{n:'幻のネコ缶',m:28,add:.5,eat:15,up:1.7,like:c=>c.k.r>7||!!c.k.loc}};
 for(const o of Object.values(LURES))o.s=`${o.m}m先の猫が集まる<br>捕獲率${o.up}倍`;
-const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'猫が入ったら、ふたが閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'がんじょうで、逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近くを通っただけで作動'}};
+const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'入ると閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近づくと作動'}};
 const NETS=[ // p 確率 use 使える回数（街へ1度行くと1回へる。その間は何度でも投げられる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。off はなくした網（番号は記録のために残す）
  {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
  {n:'大型網',sn:'大型網',p:.2,price:150,use:3,kd:'big',kd2:'strong',kt:'大きい猫・力もち猫',st:4,sz:5,fs:1,c:'#5f9a52'},
