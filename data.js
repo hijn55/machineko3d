@@ -160,11 +160,11 @@ const M=20,LURES={
  can:{n:'高級ネコ缶',m:20,add:.3,eat:12,up:1.45,like:c=>kindOf(c.k)==='wary'||c.tr==='shy'},
  gcan:{n:'幻のネコ缶',m:28,add:.5,eat:15,up:1.7,like:c=>c.k.r>7||!!c.k.loc}};
 for(const o of Object.values(LURES))o.s=`${o.m}m先の猫が集まる<br>捕獲率${o.up}倍`;
-const TRAPS={box:{n:'ダンボール',p:.3,price:50,r:170,s:'入ると閉まる'},cage:{n:'鉄のケージ',p:.45,price:120,r:200,s:'逃げにくい'},sensor:{n:'センサー網',p:.6,price:240,r:240,s:'近づくと作動'}};
+const TRAPS={box:{n:'ダンボール',p:.2,price:50,r:170,s:'入ると閉まる'},cage:{n:'鉄のケージ',p:.3,price:120,r:200,s:'逃げにくい'},sensor:{n:'センサー網',p:.4,price:240,r:240,s:'近づくと作動'}};
 const NETS=[ // p 確率 use 投げられる回数（1回投げると1つへる） kd 強い相手 st/sz/fs 強さ・大きさ・速さの星 mul 得点 keep 消えない確率。up は普通のあみの何倍か。off はなくした網（番号は記録のために残す）。back は17版より前の記録へ返すコイン
  {n:'普通のあみ',sn:'普通のあみ',p:.15,price:0,kd:'norm',st:1,sz:1,fs:1,c:'#8a8070'},
- {n:'強化網',sn:'強化網',p:.18,up:1.2,price:300,use:50,kd:'norm',st:1,sz:1,fs:1,c:'#5f9a52',s:'どの猫にも1.2倍'},
- {n:'高級網',sn:'高級網',p:.21,up:1.4,price:600,use:30,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',s:'どの猫にも1.4倍',back:80},
+ {n:'強化網',sn:'強化網',p:.18,up:1.2,price:300,use:50,kd:'norm',st:1,sz:1,fs:1,c:'#5f9a52'},
+ {n:'高級網',sn:'高級網',p:.21,up:1.4,price:600,use:30,kd:'norm',st:1,sz:1,fs:1,c:'#d0503a',back:80},
  {n:'透明網',sn:'透明網',p:.25,use:30,kd:'wary',kd2:'fast',kt:'用心深い猫・すばやい猫',st:2,sz:3,fs:5,c:'#58b4dc'},
  {off:1,n:'重力網',back:100},
  {n:'黄金網',sn:'黄金網',p:.35,use:20,kd:'rare',kd2:'odd',kt:'めずらしい猫・ふしぎな猫',mul:1.5,st:3,sz:3,fs:3,c:'#e0a010',s:'得点1.5倍'},
@@ -176,7 +176,7 @@ const HEROES=[
  {id:'det',n:'伝説の猫探偵',s:'猫が地図に映る。依頼のお礼1.5倍',bad:'なし（力は、どれも普通）',st:[3,3,3,3],sp:184,net:72,free:{bait:2,box:1},calm:1,radar:760,req:1.5},
  {id:'boy',n:'男の子',s:'いちばん足が速く、息も1.6倍長く続く',bad:'足音が大きく、気づかれやすい',st:[5,2,3,2],sp:224,net:70,free:{bait:2},calm:1.16,wd:1.6},
  {id:'fish',n:'魚屋のおじさん',s:'煮干しを毎回5つ。えさの範囲と効き目が1.25倍',bad:'足がおそい',st:[1,4,2,5],sp:164,net:68,free:{bait:5,box:1},calm:.8,lr:1.25,lu:1.15},
- {id:'bear',n:'熊',s:'網が遠くまで届き、大きい猫や力もちに1.4倍強い。罠も3つ',bad:'体が大きく、とても気づかれやすい',st:[2,1,5,4],sp:172,net:100,free:{bait:1,box:3},calm:1.28,big:1.4,tp:.15},
+ {id:'bear',n:'熊',s:'網が遠くまで届き、大きい猫や力もちに強い。罠も3つ',bad:'体が大きく、とても気づかれやすい',st:[2,1,5,4],sp:172,net:100,free:{bait:1,box:3},calm:1.28,big:1.4,tp:.15},
  {id:'tama',n:'凄腕捕獲士たま',s:'しのび足と網の達人。バーの金色が2倍広い',bad:'えさと罠を、1回に1つずつしか持てない',st:[3,5,4,1],sp:188,net:76,free:{bait:1,box:1},one:1,calm:.72,gold:.1,lk:.02}];
 // レベル。sp は猫の速さの倍率
 const AREAS={
