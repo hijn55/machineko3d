@@ -442,6 +442,8 @@ const STMAX=10,STATS=[
  {n:'育てる力',s:'育てられる物が増える',v:l=>`${l}`},
  {n:'加工する力',s:'作れる網やえさが増える',v:l=>`${l}`}];
 const LVMAX=STATS.filter(s=>!s.off).length*STMAX+1,lvNeed=l=>120+30*(l-1),lvOf=x=>{let l=1;while(l<LVMAX&&x>=lvNeed(l)){x-=lvNeed(l);l++}return{l,x,need:l<LVMAX?lvNeed(l):0}},expOf=k=>RARE[k.r].pt+8;
+// 点数のほかにもらえるコイン。点数と同じだけ（1000まで）と、初めてのメダルのごほうび（世界と古代は2倍）
+const extraOf=n=>Math.min(1000,n),PRIZE=[300,500,800],prizeOf=(p,a,b)=>PRIZE.slice(a,b).reduce((x,y)=>x+y,0)*(p.arch?2:1);
 const MEDAL=['','銅メダル','銀メダル','金メダル'];
 // 金 = 銀 + ご当地猫をつかまえたことがある
 const medalFor=(p,score,dex)=>score>=p.sv?(dex[p.cat.i]?3:2):score>=p.bz?1:0;
@@ -851,6 +853,6 @@ const ANC=`始まりの森|約2500万年前|はじめてのネコ|gtree|大き�
 氷河の平原|約2万年前|氷の時代|icecave|氷のどうくつ|snow|3|1.35|900|1700|6000|ホラアナライオン|ホモテリウム,モスバッハライオン,ヨーロッパジャガー`.split('\n').map((l,j)=>{const[n,g,ex,lm,ln,bg,se,luck,bz,sv,fare,cat,o]=l.split('|'),c=q=>CATS.find(c=>c.n===q),K=c(cat);PLACES.push({n,g,ex,lm,ln,bg,se:+se,luck:+luck,bz:+bz,sv:+sv,fare:+fare,anc:j+1,ano:j+1,dif:10,rk:5,style:'anc',area:'anc',shops:[],A:AREAS.world,sp:1.1+j*.03,eye:1.12+j*.03,cats:26,cat:K,nat:[K,...o.split(',').map(c)]});return PLACES.length-1});
 
 // ---- わが家のお世話。ごはんは街で1回あそぶたびに1匹1食へる。寝床と遊び場は、何匹分あるか
-const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,80],['ふかふか',10,180],['猫のおうち',30,480]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,80],['トンネル',10,180],['アスレチック',30,480]]}},CAP0=5,JOYOK=60;
+const CARE={food:{n:'ごはん',u:'食',l:[['カリカリの袋',30,40],['徳用の大袋',120,140],['ごちそう箱',400,420]]},bed:{n:'寝床',u:'匹分',l:[['箱の寝床',4,60],['ふかふか',10,140],['猫のおうち',30,390]]},play:{n:'遊び場',u:'匹分',l:[['ボールの箱',4,60],['トンネル',10,140],['アスレチック',30,390]]}},CAP0=5,JOYOK=60;
 const capOf=(s,k)=>CAP0+s.house[k].reduce((a,n,i)=>a+n*CARE[k].l[i][1],0),ownOf=s=>CATS.filter(k=>s.dex[k.i]&&!s.away?.[k.i]);
 const careOf=(s,n=ownOf(s).length)=>{const q=(a,b)=>b?Math.min(100,Math.round(a/b*100)):100,food=q(s.house.food,n),bed=q(capOf(s,'bed'),n),play=q(capOf(s,'play'),n);return{n,food,bed,play,joy:Math.round(food*.4+bed*.3+play*.3),low:food<=bed&&food<=play?'food':bed<=play?'bed':'play'}};
