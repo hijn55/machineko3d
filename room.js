@@ -20,7 +20,7 @@ function roomMap(l,HS,n){
  return{yd:{L,R,T,B,M:wd/2+14,y0:T+40,g:l},objs,solids,spots,people:[],cars:[],places:[],blocks:[],flat:2}}
 // たなの場所。奥のかべの左右に、2段か3段
 function shelves(l){const[wd,,,h]=ROOMS[l-1],o=[],rs=l>3?[50,76,102]:[54,80],cx=l===3?-110:0,in0=l>4?124:l>3?74:54;for(const y of rs)for(const s of[1,-1]){const a=cx+s*in0,e=s>0?wd/2-14:-wd/2+14;if(l===1&&s<0)continue;const n=Math.floor(Math.abs(e-a)/21);if(n>0&&(e-a)*s>0)o.push({y,x:a,n,s})}return o}
-function makeRoom(save,low,tro){const l=gradeOf(save,'house'),m=roomMap(l,save.house),own=ownOf(save),y=makeHome(save,0),max=Math.round(ROOMS[l-1][2]*(low?.65:1)),res=mix(own).sort((a,b)=>heartLv(save.aff[b.i]||0)-heartLv(save.aff[a.i]||0)).slice(0,max);
+function makeRoom(save,low,tro,clear){const l=gradeOf(save,'house'),m=roomMap(l,save.house);if(clear){m.objs=m.objs.filter(o=>!clear(o));m.spots=m.spots.filter(o=>!clear(o)&&!clear({x:o.x,y:o.y+16}))}const own=ownOf(save),y=makeHome(save,0),max=Math.round(ROOMS[l-1][2]*(low?.65:1)),res=mix(own).sort((a,b)=>heartLv(save.aff[b.i]||0)-heartLv(save.aff[a.i]||0)).slice(0,max);
  const w={...y,m,room:l,own,dark:y.tod===3,eve:y.tod===2||y.tod===0,snow:y.season===3,season:1,tod:1,tro,p:{x:YX,y:m.yd.B-34,ph:0,sp:0},cats:[]},free=mix(m.spots);for(const k of res)addHome(w,k,free);return w}
 // ---- 床とかべ。かべは4枚べつべつにして、カメラとの間に来た物だけ消す
 function roomShell(w,{Build,X,town}){const l=w.room,{L,R,T,B}=w.m.yd,wd=R-L,D=B-T,H=ROOMS[l-1][3],g=l>4,gold='#e6b23a',wall=['#efe2c4','#f2e6cf','#f3ead8','#e9dcc8','#f6efe2'][l-1],low=['#b98a5a','#b98a5a','#a87848','#6e3f2a','#7c2338'][l-1],trim=l>3?gold:'#8a6038',out=w.dark?'#1c2a50':w.eve?'#f4b27a':w.snow?'#dfeaf2':'#a4d8f2';
