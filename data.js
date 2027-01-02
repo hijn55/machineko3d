@@ -685,12 +685,12 @@ const BEDS=[1,1,2,2,3,4],bedN=l=>BEDS.filter(x=>x<=l).length;
 // ---- 畑といけすと作業台のグレードアップ。[値段, できるようになること]。いけすの品の tank と、作る物の w が必要な段
 const GRADE={bed:{n:'畑',l:[[0,'2面'],[500,'畑が4面になり、重力と金のタネを植えられる'],[1500,'畑が5面になり、虹とダイヤのタネを植えられる'],[4000,'畑が6面になり、星のタネを植えられる']]},
  tank:{n:'いけす',l:[[0,'1面'],[500,'いけすが2面になり、マグロを放せる'],[1500,'幻の稚魚を放せる'],[4000,'いけすが3面になる']]},
- work:{n:'作業台',l:[[0,''],[600,'強化網と高級ネコ缶が作れる'],[1800,'透明網が作れる'],[4000,'黄金網と幻のネコ缶が作れる'],[8000,'神秘の網が作れる']]},
+ work:{n:'作業台',l:[[0,''],[600,'強化網、高級網、高級ネコ缶が作れる'],[1800,'透明網が作れる'],[4000,'黄金網と幻のネコ缶が作れる'],[8000,'神秘の網が作れる']]},
  house:{n:'わが家',l:[[0,''],[600,'家が広くなり、屋根に猫の耳がつく。15匹分広い',10],[3000,'大きな2階建てになる。あわせて40匹分',50],[8000,'金のかざりの「猫の館」になる。あわせて80匹分',120],[20000,'3階建ての「猫御殿」になる。あわせて140匹分',200]]}},HCAP=[0,15,40,80,140],HNAME=['小さな家','猫耳の家','2階建ての家','猫の館','猫御殿'],TANKS=[1,2,4],tankN=l=>TANKS.filter(x=>x<=l).length,gradeOf=(s,k)=>Math.max(1,Math.min(GRADE[k].l.length,s.lvs?.[k]||1));
 // ---- 加工。o は品、net は網の番号、w は必要な作業台のレベル
 const RECIPES=[
  {o:'bait',n:2,m:{fry:1},w:1},{o:'katsuo',n:2,m:{bon:1},w:1},{o:'food',n:1,m:{bon:1,fry:1},w:1},{o:'can',n:1,m:{tuna:1,bon:1},w:2},{o:'gcan',n:1,m:{gfry:1,tuna:1},w:4},
- {net:1,m:{iron:3},w:2},{net:3,m:{silk:3},w:3},{net:5,m:{gold:3,heavy:2},w:4},{net:8,m:{star:2,dia:1,rain:1},w:5}];
+ {net:1,m:{iron:3},w:2},{net:2,m:{iron:3,silk:1},w:2},{net:3,m:{silk:3},w:3},{net:5,m:{gold:3,heavy:2},w:4},{net:8,m:{star:2,dia:1,rain:1},w:5}];
 // ---- 猫が持っている物。体質と珍しさで変わる
 const HOLD={norm:['fry','bon','tuna','fry','iron'],big:['iron','iron','tuna'],strong:['iron','heavy'],wary:['silk','silk','tuna'],fast:['heavy','silk','bon'],rare:['gold','gold','gfry'],odd:['rain','silk']};
 const lootOf=(k,R=Math.random)=>{const x=R();if(k.gold)return x<.5?'star':'dia';if(R()>.25+.03*k.r)return'';const y=R();if(k.r>8&&y<.5)return'star';if(k.r>6&&y<.5)return'dia';if(k.r>3&&y<.3)return'gfry';const l=HOLD[kindOf(k)];return l[Math.floor(R()*l.length)]};
