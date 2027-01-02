@@ -666,8 +666,9 @@ for(const l of `長崎県|ツシマヤマネコ
 const KINDS={norm:'ふつう',big:'大きい',strong:'力もち',wary:'警戒心',fast:'すばやい',rare:'めずらしい',odd:'ふしぎ'},KINDL={norm:'ふつうの猫',big:'体の大きな猫',strong:'力の強い猫',wary:'警戒心の強い猫',fast:'すばやい猫',rare:'めずらしい猫',odd:'ふしぎな猫',all:'どの猫にも'};
 const kindOf=k=>k.kd??=k.gold?'rare':k.loc||k.cond?'odd':k.wild?(k.z>1.3||k.i%2?'strong':'fast'):k.z>=1.12?'big':k.r>5?'rare':k.r<2||k.r<3&&k.i%3?'norm':['wary','fast','strong','norm','wary'][k.i%5];
 // 相性: 合う網は1.4倍（普通のあみは1.5倍）、合わない専用の網は少し下がる
+// 黄金網は、体質にかかわらず★9と★10にも強い
 // 強化網と高級網は、相性も普通のあみと同じ。透明網は、そのうえで合う猫に1.4倍
-const fit=(g,k)=>{const o=NETS[g];if(g&&o.up)return o.kd!=='norm'&&(o.kd===kindOf(k)||o.kd2===kindOf(k))?1.4:fit(0,k);return o.kd==='all'?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
+const fit=(g,k)=>{const o=NETS[g];if(g&&o.up)return o.kd!=='norm'&&(o.kd===kindOf(k)||o.kd2===kindOf(k))?1.4:fit(0,k);return o.kd==='all'||o.kd==='rare'&&k.r>8?1.4:o.kd===kindOf(k)||o.kd2===kindOf(k)?(g?1.4:1.5):g?.85:1},netFor=k=>NETS.findIndex(o=>k.r>8?o.kd==='rare':o.kd===kindOf(k)||o.kd2===kindOf(k)),netKd=o=>o.kd==='all'?'どの猫にも強い':(o.kt||KINDL[o.kd])+'に強い';
 // ---- 育てる物。t は遊ぶ回数、y は実る数、tank/g は必要な いけす/畑 のレベル
 const CROPS={
  fry:{n:'稚魚',o:'魚',tank:1,t:2,y:2,c:'#7fb2cc'},
