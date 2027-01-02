@@ -1,6 +1,8 @@
 // ホーム画面に置くための部分。ゲーム本体には手を入れない
 {
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,inApp=/\bLine\/|FBAN|FBAV|Instagram/i.test(ua),alone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+// iPhoneでは、画面の下に上の帯と同じ高さの空きが残ることがある。その時は、下の余白を重ねてとらない
+const short=()=>document.documentElement.classList.toggle('short',ios&&alone&&innerHeight>innerWidth&&screen.height-innerHeight>=34);short();addEventListener('resize',short);
 const bar=document.createElement('div');bar.id='inst';document.body.append(bar);
 let ask=null,waiting=null,off=false;try{off=sessionStorage.getItem('neko-inst')==='off'}catch{}
 const how=()=>{const d=document.createElement('div');d.id='how';d.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="howh"><img src="icon-192.png" alt=""><h2 id="howh">ホーム画面に置く</h2><ol>${
